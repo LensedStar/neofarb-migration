@@ -1,0 +1,14 @@
+# Netlify — только превью. Боевой сайт размещается на хостинге в Беларуси.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  SITE_ENV = "preview"
+
+# robots.txt с Disallow здесь не нужен: робот не увидел бы noindex.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

@@ -1,0 +1,67 @@
+---
+// Разметка панели. Фильтрация списка и состояние в URL — задача T4.
+import type { FilterGroup } from '@/lib/types';
+
+interface Props {
+  groups: FilterGroup[];
+}
+
+const groups = Astro.props.groups.filter((group) => group.options.length > 0);
+---
+
+<div>
+  <button type="button" popovertarget="filters" class="btn btn-outline w-full xl:hidden">Фильтры</button>
+
+  <div id="filters" popover class="filters bg-white text-graphite">
+    <form method="get" class="flex min-h-full flex-col" aria-label="Фильтры каталога">
+      <div class="flex items-center justify-between border-b border-line p-4 xl:hidden">
+        <span class="text-h3 font-semibold">Фильтры</span>
+        <button type="button" popovertarget="filters" popovertargetaction="hide" class="btn -mr-3 px-3">Закрыть</button>
+      </div>
+      <div class="grow space-y-6 p-4 xl:p-0">
+        <label class="block">
+          <span class="font-semibold">Название</span>
+          <input type="search" name="q" class="mt-2 block min-h-12 w-full border border-steel bg-white px-3" />
+        </label>
+        {
+          groups.map((group) => (
+            <fieldset>
+              <legend class="mb-1 font-semibold">{group.legend}</legend>
+              {group.options.map((option) => (
+                <label class="flex min-h-11 cursor-pointer items-center gap-3">
+                  <input type="checkbox" name={group.name} value={option.value} class="size-5 shrink-0 accent-accent" />
+                  <span class="grow">{option.label}</span>
+                  <span class="text-steel">{option.count}</span>
+                </label>
+              ))}
+            </fieldset>
+          ))
+        }
+      </div>
+      <div class="sticky bottom-0 flex gap-3 border-t border-line bg-white p-4 xl:static xl:mt-6 xl:border-0 xl:p-0">
+        <button type="submit" class="btn btn-primary grow">Показать</button>
+        <button type="reset" class="btn btn-outline">Сбросить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .filters {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  @media (width >= 80rem) {
+    .filters {
+      display: block;
+      position: static;
+      height: auto;
+      overflow: visible;
+    }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+interface Props {
+  facts: { value: string; text: string }[];
+}
+
+const { facts } = Astro.props;
+---
+
+{
+  facts.length > 0 && (
+    <section aria-label="Факты о компании" class="border-b border-line">
+      <dl class="wrap grid md:grid-cols-2 md:gap-x-8 xl:grid-cols-4">
+        {facts.map((fact) => (
+          <div class="flex flex-col border-line py-4 max-md:not-first:border-t md:py-6">
+            <dt class="order-2 text-steel">{fact.text}</dt>
+            <dd class="text-h3 font-semibold [font-stretch:85%]">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}

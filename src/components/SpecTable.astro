@@ -1,0 +1,45 @@
+---
+interface Props {
+  caption: string;
+  columns: string[];
+  rows: string[][];
+}
+
+const { caption, columns, rows } = Astro.props;
+// Колонку без данных не показываем.
+const visible = columns.map((_, index) => index).filter((index) => rows.some((row) => row[index]));
+---
+
+{
+  rows.length > 0 && (
+    <div class="overflow-x-auto" role="region" aria-label={caption} tabindex="0">
+      <table class="w-full min-w-max border-collapse text-left tabular-nums">
+        <caption class="sr-only">{caption}</caption>
+        <thead>
+          <tr class="border-b-2 border-graphite">
+            {visible.map((index) => (
+              <th scope="col" class="py-3 pr-6 align-bottom font-semibold">
+                {columns[index]}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr class="border-b border-line">
+              {visible.map((index) =>
+                index === 0 ? (
+                  <th scope="row" class="max-w-56 py-3 pr-6 align-top font-normal">
+                    {row[index]}
+                  </th>
+                ) : (
+                  <td class="max-w-56 py-3 pr-6 align-top">{row[index]}</td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

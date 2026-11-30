@@ -1,0 +1,143 @@
+---
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import CaseCard from '@/components/CaseCard.astro';
+import CategoryCard from '@/components/CategoryCard.astro';
+import DocumentList from '@/components/DocumentList.astro';
+import FactStrip from '@/components/FactStrip.astro';
+import FilterPanel from '@/components/FilterPanel.astro';
+import Hero from '@/components/Hero.astro';
+import LayerPlate from '@/components/LayerPlate.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import SpecTable from '@/components/SpecTable.astro';
+import VideoFacade from '@/components/VideoFacade.astro';
+import { demoCategories, demoDocuments, demoFacts, demoFilters, demoPartnerDocuments } from './data';
+import DemoBlock from './DemoBlock.astro';
+import DemoLayout from './DemoLayout.astro';
+import Placeholder from './Placeholder.astro';
+
+const colors = [
+  ['graphite', '#1C2329', 'bg-graphite'],
+  ['steel', '#52616F', 'bg-steel'],
+  ['surface', '#F3F4F5', 'bg-surface'],
+  ['white', '#FFFFFF', 'bg-white'],
+  ['accent', '#C2470F', 'bg-accent'],
+  ['accent-dark', '#9C380B', 'bg-accent-dark'],
+  ['line', '#D3D8DC', 'bg-line'],
+  ['zinc', '#C3CAD0', 'bg-zinc'],
+];
+---
+
+<DemoLayout title="Компоненты">
+  <div class="wrap pt-10">
+    <h1 class="mb-8">Компоненты</h1>
+
+    <DemoBlock title="Цвета">
+      <ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {
+          colors.map(([name, value, className]) => (
+            <li>
+              <span class:list={['block h-20 border border-line', className]} />
+              <span class="mt-2 block font-semibold">{name}</span>
+              <span class="block text-steel">{value}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-4 text-steel">accent-dark, line и zinc добавлены к токенам PRD: наведение, линии, цинк на схеме.</p>
+    </DemoBlock>
+
+    <DemoBlock title="Текст">
+      <p class="text-h1 font-semibold [font-stretch:85%]">Заголовок 1</p>
+      <p class="mt-4 text-h2 font-semibold [font-stretch:85%]">Заголовок 2</p>
+      <p class="mt-4 text-h3 font-semibold [font-stretch:85%]">Заголовок 3</p>
+      <p class="mt-4 text-lead">Вводный текст: IBM Plex Sans, 19 px</p>
+      <p class="mt-4">Основной текст: 16 px. Мельче не используем. №, °C, мкм, 1К и 2К.</p>
+    </DemoBlock>
+
+    <DemoBlock title="Кнопки и ссылки">
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="#" class="btn btn-primary">Основная</a>
+        <a href="#" class="btn btn-outline">Вторая</a>
+        <a href="#" class="link">Ссылка</a>
+      </div>
+    </DemoBlock>
+
+    <DemoBlock title="Breadcrumbs">
+      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog/' }]} current="Грунты" />
+    </DemoBlock>
+  </div>
+
+  <Hero title="Hero: заголовок первого экрана" subtitle="Подзаголовок одной строкой">
+    <a slot="actions" href="#" class="btn btn-primary">Основная кнопка</a>
+    <Placeholder slot="media" dark label="Фото или видео" />
+  </Hero>
+  <FactStrip facts={demoFacts} />
+
+  <div class="wrap">
+    <DemoBlock title="LayerPlate и CategoryCard">
+      <div class="grid gap-6 md:grid-cols-2">
+        <LayerPlate>
+          <CategoryCard {...demoCategories.emali} layer="enamel" />
+          <CategoryCard {...demoCategories.grunty} layer="primer" />
+        </LayerPlate>
+        <div class="flex">
+          <CategoryCard {...demoCategories.other} layer="plain">
+            <Placeholder slot="media" label="Фото" />
+          </CategoryCard>
+        </div>
+      </div>
+    </DemoBlock>
+
+    <DemoBlock title="FilterPanel и ProductCard">
+      <div class="grid gap-8 xl:grid-cols-[16rem_minmax(0,1fr)]">
+        <FilterPanel groups={demoFilters} />
+        <div class="grid content-start gap-6 md:grid-cols-2">
+          <ProductCard name="Грунт Индопраймер" summary="[Назначение одной строкой]" href="/ui/product/" components="[1K]" base="[Основа]" tdsHref="#">
+            <Placeholder slot="media" label="Фото тары" />
+          </ProductCard>
+          <ProductCard name="Индолак 50" summary="" href="#" components="" base="">
+            <Placeholder slot="media" label="Нет данных: блоки скрыты" />
+          </ProductCard>
+        </div>
+      </div>
+    </DemoBlock>
+
+    <DemoBlock title="SpecTable">
+      <SpecTable
+        caption="Образец таблицы"
+        columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
+        rows={[
+          ['[Показатель с длинным названием в две строки]', '00–00', '[ед.]', '[Стандарт]'],
+          ['[Показатель 2]', '00', '[ед.]', ''],
+        ]}
+      />
+    </DemoBlock>
+
+    <DemoBlock title="DocumentList">
+      <DocumentList documents={[...demoDocuments, ...demoPartnerDocuments]} />
+    </DemoBlock>
+
+    <DemoBlock title="VideoFacade">
+      <div class="max-w-xl">
+        <VideoFacade title="[Название ролика]" src="about:blank" credit="Видео: [владелец]">
+          <Placeholder slot="poster" label="Обложка" />
+        </VideoFacade>
+      </div>
+    </DemoBlock>
+
+    <DemoBlock title="CaseCard">
+      <CaseCard title="[Объект]" client="[Клиент, с согласия]" task="[Задача]" system="[Система покрытия]">
+        <Placeholder slot="media" label="Фото объекта" />
+      </CaseCard>
+    </DemoBlock>
+
+    <DemoBlock title="LeadForm" id="request">
+      <LeadForm id="demo" />
+      <h3 class="mt-12 mb-4">Ошибка</h3>
+      <LeadForm id="demo-error" state="error" />
+      <h3 class="mt-12 mb-4">Успех</h3>
+      <LeadForm id="demo-success" state="success" />
+    </DemoBlock>
+  </div>
+</DemoLayout>

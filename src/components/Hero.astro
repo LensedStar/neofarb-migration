@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string;
+  subtitle: string;
+}
+
+const { title, subtitle } = Astro.props;
+---
+
+<section class="on-dark bg-graphite text-white xl:grid xl:min-h-[38rem] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+  <div class="text flex flex-col justify-center px-4 py-12 md:px-8 md:py-16 xl:pr-16">
+    <h1>{title}</h1>
+    <p class="mt-5 max-w-[36ch] text-lead md:text-h3">{subtitle}</p>
+    <div class="mt-8 flex flex-col gap-3 md:flex-row">
+      <slot name="actions" />
+    </div>
+  </div>
+  <div class="relative min-h-64 md:min-h-96">
+    <slot name="media" />
+  </div>
+</section>
+
+<style>
+  /* Текст стоит по общей сетке, фото уходит к краю экрана. */
+  @media (width >= 80rem) {
+    .text {
+      padding-left: max(2rem, calc((100% * 12 / 7 - 80rem) / 2 + 2rem));
+    }
+  }
+</style>

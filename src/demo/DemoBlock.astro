@@ -1,0 +1,14 @@
+---
+// Блок страницы продукта: заголовок слева, содержимое справа.
+interface Props {
+  title: string;
+  id?: string;
+}
+
+const { title, id } = Astro.props;
+---
+
+<section id={id} class="grid gap-6 border-t border-line py-10 first:border-t-0 xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] xl:gap-12">
+  <h2 class="text-h3">{title}</h2>
+  <div class="min-w-0"><slot /></div>
+</section>

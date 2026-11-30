@@ -1,0 +1,24 @@
+---
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import type { Contacts } from '@/lib/types';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  contacts: Contacts;
+}
+
+const { contacts, ...head } = Astro.props;
+---
+
+<BaseLayout {...head}>
+  <a href="#main" class="btn btn-primary fixed top-2 left-2 z-30 -translate-y-20 focus:translate-y-0">К содержанию</a>
+  <slot name="banner" />
+  <Header contacts={contacts} />
+  <main id="main" tabindex="-1" class="outline-none">
+    <slot />
+  </main>
+  <Footer contacts={contacts} />
+</BaseLayout>

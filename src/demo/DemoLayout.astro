@@ -1,0 +1,30 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { demoContacts } from './data';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<PageLayout title={`${title} — макет`} description="Макет для согласования" contacts={demoContacts}>
+  <aside slot="banner" aria-label="О макете" class="bg-zinc px-4 py-2 text-center">
+    Макет. Пунктир, нули и текст в [скобках] — заглушки.{' '}
+    <a href="/ui/" class="link">Компоненты</a>,{' '}
+    <a href="/ui/home/" class="link">главная</a>,{' '}
+    <a href="/ui/product/" class="link">продукт</a>
+  </aside>
+  <slot />
+</PageLayout>
+
+<script>
+  // В макете заявки не отправляются: обработчик появится в T7.
+  for (const form of document.querySelectorAll<HTMLFormElement>('form')) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      alert('Это макет: форма ничего не отправляет.');
+    });
+  }
+</script>

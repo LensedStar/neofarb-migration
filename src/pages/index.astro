@@ -1,10 +1,20 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_ENV } from 'astro:env/server';
 ---
 
 <BaseLayout title="Неофарб" description="Новый сайт ЧП «Неофарб» в разработке.">
-  <main>
+  <main class="wrap section">
     <h1>Неофарб</h1>
-    <p>Новый сайт в разработке.</p>
+    <p class="mt-4">Новый сайт в разработке.</p>
+    {
+      SITE_ENV !== 'production' && (
+        <ul class="mt-6 space-y-2">
+          <li><a class="link" href="/ui/home/">Макет главной</a></li>
+          <li><a class="link" href="/ui/product/">Макет страницы продукта</a></li>
+          <li><a class="link" href="/ui/">Компоненты</a></li>
+        </ul>
+      )
+    }
   </main>
 </BaseLayout>

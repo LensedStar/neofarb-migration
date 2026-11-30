@@ -1,0 +1,65 @@
+---
+import { formatPhone } from '@/lib/format';
+import type { Contacts } from '@/lib/types';
+
+interface Props {
+  contacts: Contacts;
+}
+
+const { contacts } = Astro.props;
+const { phones, emails, legal } = contacts;
+const places = [
+  { title: 'Офис', ...contacts.office },
+  { title: 'Склад', ...contacts.warehouse },
+].filter((place) => place.address);
+const legalLines = [legal.name, legal.unp && `УНП ${legal.unp}`, legal.address, legal.bank].filter(Boolean);
+---
+
+<footer class="on-dark bg-graphite text-white">
+  <div class="wrap grid gap-10 py-14 md:grid-cols-2 xl:grid-cols-4">
+    {
+      (phones.length > 0 || emails.length > 0) && (
+        <div>
+          <h2 class="mb-3 text-h3">Связаться</h2>
+          <ul class="space-y-3">
+            {phones.map((phone) => (
+              <li>
+                {phone.department}
+                <a href={`tel:${phone.number}`} class="link block w-fit py-1">
+                  {formatPhone(phone.number)}
+                </a>
+              </li>
+            ))}
+            {emails.map((email) => (
+              <li>
+                {email.department}
+                <a href={`mailto:${email.address}`} class="link block w-fit py-1">
+                  {email.address}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+    {
+      places.map((place) => (
+        <div>
+          <h2 class="mb-3 text-h3">{place.title}</h2>
+          <p>{place.address}</p>
+          {place.hours && <p class="mt-2">{place.hours}</p>}
+          {place.mapUrl && (
+            <a href={place.mapUrl} class="link mt-2 inline-block py-1">
+              Показать на карте
+            </a>
+          )}
+        </div>
+      ))
+    }
+    <div>
+      <h2 class="mb-3 text-h3">Реквизиты</h2>
+      {legalLines.map((line) => <p>{line}</p>)}
+      <a href="/privacy/" class="link mt-3 inline-block py-1">Политика обработки данных</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,133 @@
+---
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import DocumentList from '@/components/DocumentList.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import SpecTable from '@/components/SpecTable.astro';
+import { demoDocuments } from './data';
+import DemoLayout from './DemoLayout.astro';
+import DemoBlock from './DemoBlock.astro';
+import Placeholder from './Placeholder.astro';
+
+// Название, бренд и категория — из PRD. Остальное появится после переноса TDS (T3).
+const name = 'Грунт Индопраймер';
+const facts = [
+  ['Бренд', 'INDOCOAT'],
+  ['Компоненты', '[1К или 2К]'],
+  ['Основа', '[Основа]'],
+];
+---
+
+<DemoLayout title={name}>
+  <div class="bg-surface">
+    <div class="wrap pt-4">
+      <Breadcrumbs
+        items={[
+          { label: 'Главная', href: '/' },
+          { label: 'Каталог', href: '/catalog/' },
+          { label: 'Грунты', href: '/catalog/grunty/' },
+        ]}
+        current={name}
+      />
+    </div>
+    <div class="wrap grid gap-8 pt-6 pb-12 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16">
+      <div>
+        <h1>{name}</h1>
+        <p class="mt-4 max-w-[50ch] text-lead">[Назначение одной строкой]</p>
+        <dl class="mt-6 grid border-t border-line md:max-w-md">
+          {
+            facts.map(([term, value]) => (
+              <div class="flex justify-between gap-6 border-b border-line py-2">
+                <dt class="text-steel">{term}</dt>
+                <dd class="font-semibold">{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="mt-8 flex flex-col gap-3 md:flex-row">
+          <a href="#request" class="btn btn-primary">Запросить КП</a>
+          <a href="#documents" class="btn btn-outline">Скачать TDS</a>
+        </div>
+      </div>
+      <div class="relative aspect-[4/3]"><Placeholder label="Фото тары на общем фоне, 4:3" /></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <DemoBlock title="Описание и свойства">
+      <p class="max-w-[70ch]">[Область применения: текст из TDS дословно]</p>
+      <ul class="mt-4 list-disc space-y-1 pl-5">
+        <li>[Свойство покрытия]</li>
+        <li>[Свойство покрытия]</li>
+        <li>[Свойство покрытия]</li>
+      </ul>
+    </DemoBlock>
+
+    <DemoBlock title="Технические показатели">
+      <SpecTable
+        caption="Технические показатели"
+        columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
+        rows={Array.from({ length: 6 }, (_, index) => [`[Показатель ${index + 1}]`, '00–00', '[ед.]', '[Стандарт]'])}
+      />
+    </DemoBlock>
+
+    <DemoBlock title="Подготовка поверхности и условия">
+      <ul class="list-disc space-y-1 pl-5">
+        <li>[Подложка]: [степень очистки]</li>
+        <li>[Подложка]: [степень очистки]</li>
+      </ul>
+      <p class="mt-4">[Температура и влажность]</p>
+    </DemoBlock>
+
+    <DemoBlock title="Нанесение">
+      <dl class="grid gap-x-8 gap-y-3 md:grid-cols-2">
+        <div><dt class="text-steel">Разбавитель</dt><dd>[Название], 00–00 %</dd></div>
+        <div><dt class="text-steel">Отвердитель</dt><dd>[Название]</dd></div>
+      </dl>
+      <h3 class="mt-8 mb-2">Толщина и расход</h3>
+      <SpecTable
+        caption="Толщина и расход"
+        columns={['Мокрый слой, мкм', 'Сухой слой, мкм', 'Расход', 'Единица']}
+        rows={[['00', '00', '00', '[ед.]']]}
+      />
+      <h3 class="mt-8 mb-2">Способы нанесения</h3>
+      <SpecTable
+        caption="Способы нанесения"
+        columns={['Способ', 'Давление', 'Сопло', 'Слои']}
+        rows={[
+          ['[Способ 1]', '00', '00', '0'],
+          ['[Способ 2]', '00', '00', '0'],
+        ]}
+      />
+      <h3 class="mt-8 mb-2">Сушка</h3>
+      <SpecTable
+        caption="Сушка"
+        columns={['Температура', 'От пыли', 'На отлип', '[До перемещения]']}
+        rows={[
+          ['00 °C', '00', '00', '00'],
+          ['00 °C', '00', '00', '00'],
+        ]}
+      />
+    </DemoBlock>
+
+    <DemoBlock title="Система покрытий">
+      <p class="mb-3">Можно наносить следом:</p>
+      <ul class="space-y-1">
+        <li><a href="#" class="link inline-block py-1">[Продукт 1]</a></li>
+        <li><a href="#" class="link inline-block py-1">[Продукт 2]</a></li>
+      </ul>
+    </DemoBlock>
+
+    <DemoBlock title="Фасовка и хранение">
+      <p>[Тара и объём]</p>
+      <p class="mt-2">[Условия и гарантийный срок]</p>
+    </DemoBlock>
+
+    <DemoBlock title="Документы" id="documents">
+      <DocumentList documents={demoDocuments} />
+    </DemoBlock>
+
+    <DemoBlock title="Запросить КП" id="request">
+      <LeadForm id="product" product={name} />
+    </DemoBlock>
+  </div>
+</DemoLayout>

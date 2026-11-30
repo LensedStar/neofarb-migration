@@ -1,0 +1,81 @@
+---
+// Разметка и состояния. Отправка, honeypot, ограничение частоты и цели — задача T7.
+interface Props {
+  id: string;
+  product?: string;
+  state?: 'default' | 'error' | 'success';
+}
+
+const { id, product = '', state = 'default' } = Astro.props;
+const invalid = state === 'error';
+const field =
+  'mt-2 block min-h-12 w-full border border-steel bg-white px-3 py-2 aria-invalid:border-2 aria-invalid:border-accent';
+const errorProps = (name: string) =>
+  invalid ? { 'aria-invalid': 'true' as const, 'aria-describedby': `${id}-${name}-error` } : {};
+---
+
+{
+  state === 'success' ? (
+    <div role="status" class="border-l-4 border-graphite bg-surface p-6">
+      <p class="text-h3 font-semibold">Заявка отправлена</p>
+      <p class="mt-2">Ответим по контакту, который вы указали.</p>
+    </div>
+  ) : (
+    <form method="post" class="grid gap-5 md:grid-cols-2" aria-label="Заявка" data-lead-form>
+      {invalid && (
+        <p role="alert" class="border-l-4 border-accent bg-surface p-4 font-semibold md:col-span-2">
+          Заявка не отправлена. Проверьте отмеченные поля.
+        </p>
+      )}
+      <label>
+        Имя (обязательно)
+        <input name="name" autocomplete="name" required class={field} {...errorProps('name')} />
+        {invalid && (
+          <span id={`${id}-name-error`} class="mt-1 block text-accent">
+            Укажите имя
+          </span>
+        )}
+      </label>
+      <label>
+        Компания
+        <input name="company" autocomplete="organization" class={field} />
+      </label>
+      <fieldset class="grid gap-5 md:col-span-2 md:grid-cols-2">
+        <legend class="mb-3 font-semibold">Телефон или email (обязательно одно из двух)</legend>
+        <label>
+          Телефон
+          <input type="tel" name="phone" autocomplete="tel" class={field} {...errorProps('contact')} />
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" autocomplete="email" class={field} {...errorProps('contact')} />
+        </label>
+        {invalid && (
+          <p id={`${id}-contact-error`} class="-mt-4 text-accent md:col-span-2">
+            Укажите телефон или email
+          </p>
+        )}
+      </fieldset>
+      <label class="md:col-span-2">
+        Продукт
+        <input name="product" value={product} class={field} />
+      </label>
+      <label class="md:col-span-2">
+        Задача
+        <textarea name="task" rows="4" class={field} />
+      </label>
+      <label class="flex gap-3 md:col-span-2">
+        <input type="checkbox" name="consent" required class="mt-0.5 size-5 shrink-0 accent-accent" />
+        <span>
+          Согласен на обработку персональных данных по{' '}
+          <a href="/privacy/" class="link">
+            политике обработки данных
+          </a>
+        </span>
+      </label>
+      <button type="submit" class="btn btn-primary md:col-span-2 md:justify-self-start">
+        Отправить заявку
+      </button>
+    </form>
+  )
+}

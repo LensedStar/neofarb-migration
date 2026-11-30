@@ -1,0 +1,26 @@
+---
+interface Props {
+  items: { label: string; href: string }[];
+  current: string;
+}
+
+const { items, current } = Astro.props;
+---
+
+<nav aria-label="Хлебные крошки">
+  <ol class="flex flex-wrap items-center gap-x-2">
+    {
+      items.map((item) => (
+        <li class="flex items-center gap-x-2">
+          <a href={item.href} class="link py-2">
+            {item.label}
+          </a>
+          <span aria-hidden="true" class="text-steel">
+            /
+          </span>
+        </li>
+      ))
+    }
+    <li aria-current="page" class="py-2 text-steel">{current}</li>
+  </ol>
+</nav>

@@ -1,0 +1,98 @@
+---
+import { formatPhone } from '@/lib/format';
+import type { Contacts } from '@/lib/types';
+
+interface Props {
+  contacts: Contacts;
+}
+
+const { contacts } = Astro.props;
+const phone = contacts.phones.find((item) => item.main);
+const menu = [
+  { href: '/catalog/', label: 'Каталог' },
+  { href: '/neozrc/', label: 'NEOZRC' },
+  { href: '/documents/', label: 'Документы' },
+  { href: '/about/', label: 'О компании' },
+  { href: '/contacts/', label: 'Контакты' },
+].map((item) => ({ ...item, current: Astro.url.pathname.startsWith(item.href) ? ('page' as const) : undefined }));
+---
+
+{/* display: contents — чтобы прилипала только нижняя строка шапки. */}
+<header class="on-dark contents">
+  {
+    phone && (
+      <div class="bg-graphite text-white md:hidden">
+        <a href={`tel:${phone.number}`} class="wrap block pt-2">
+          {phone.department}: {formatPhone(phone.number)}
+        </a>
+      </div>
+    )
+  }
+
+  <div class="sticky top-0 z-20 bg-graphite text-white">
+    <div class="wrap flex min-h-16 items-center gap-x-3 xl:gap-x-8">
+      {/* TODO: заменить текст логотипом «Неофарб», когда его пришлёт заказчик. */}
+      <a href="/" class="mr-auto py-2 text-h3 font-bold">Неофарб</a>
+
+      <nav aria-label="Основное меню" class="hidden xl:block">
+        <ul class="flex gap-6">
+          {
+            menu.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="block py-3 decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline"
+                  aria-current={item.current}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      {
+        phone && (
+          <a href={`tel:${phone.number}`} class="hidden py-3 font-semibold whitespace-nowrap hover:underline md:block">
+            {formatPhone(phone.number)}
+          </a>
+        )
+      }
+      <a href="#request" class="btn btn-primary px-3 md:px-5">Запросить КП</a>
+      <button type="button" popovertarget="menu" class="btn -mr-3 px-3 xl:hidden">Меню</button>
+    </div>
+  </div>
+
+  {/* Popover API: открытие, Esc и закрытие по клику снаружи работают без JavaScript. */}
+  <nav id="menu" popover aria-label="Меню" class="menu bg-graphite text-white">
+    <div class="wrap">
+      <div class="flex min-h-16 items-center justify-between">
+        <span class="text-h3 font-bold">Меню</span>
+        <button type="button" popovertarget="menu" popovertargetaction="hide" class="btn -mr-3 px-3">Закрыть</button>
+      </div>
+      <ul>
+        {
+          menu.map((item) => (
+            <li class="border-t border-steel">
+              <a href={item.href} class="block py-4 text-lead" aria-current={item.current}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .menu {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    overflow-y: auto;
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+// Показывать только с письменного согласия клиента.
+interface Props {
+  title: string;
+  client: string;
+  task: string;
+  system: string;
+}
+
+const { title, client, task, system } = Astro.props;
+---
+
+<article class="grid border border-line bg-white md:grid-cols-2">
+  <div class="relative min-h-56 bg-surface"><slot name="media" /></div>
+  <div class="p-5 md:p-8">
+    <h3>{title}</h3>
+    <p class="mt-1 text-steel">{client}</p>
+    <dl class="mt-5 space-y-4">
+      <div>
+        <dt class="font-semibold">Задача</dt>
+        <dd>{task}</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">Система покрытия</dt>
+        <dd>{system}</dd>
+      </div>
+    </dl>
+  </div>
+</article>

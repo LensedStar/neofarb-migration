@@ -1,6 +1,7 @@
 ---
 import { companyDocuments } from '@/lib/documents';
 import { getPage, getVideos } from '@/lib/pages';
+import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 import DocumentList from './DocumentList.astro';
 import VideoList from './VideoList.astro';
 
@@ -10,7 +11,7 @@ const documents = await companyDocuments('ООО «ЭКОПОЛ»');
 ---
 
 <section class="section border-t border-line">
-  <div class:list={['wrap grid gap-10', videos.length > 0 && 'xl:grid-cols-2 xl:gap-16']}>
+  <div class:list={['wrap grid gap-10', (videos.length > 0 || SHOW_PLACEHOLDERS) && 'xl:grid-cols-2 xl:gap-16']}>
     <div class="min-w-0">
       <h2>Партнёр: завод ЭКОПОЛ</h2>
       {partner.text && <p class="mt-4 max-w-[60ch] text-lead">{partner.text}</p>}
@@ -35,6 +36,6 @@ const documents = await companyDocuments('ООО «ЭКОПОЛ»');
         )
       }
     </div>
-    <VideoList videos={videos} />
+    <VideoList videos={videos} wanted="Видео завода ЭКОПОЛ, после разрешения" />
   </div>
 </section>

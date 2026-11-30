@@ -2,7 +2,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import CaseCard from '@/components/CaseCard.astro';
-import CategoryCard from '@/components/CategoryCard.astro';
+import CategoryTile from '@/components/CategoryTile.astro';
 import FactStrip from '@/components/FactStrip.astro';
 import Hero from '@/components/Hero.astro';
 import JsonLd from '@/components/JsonLd.astro';
@@ -10,11 +10,13 @@ import LayerPlate from '@/components/LayerPlate.astro';
 import NeozrcComparison from '@/components/NeozrcComparison.astro';
 import PartnerSection from '@/components/PartnerSection.astro';
 import PhotoGrid from '@/components/PhotoGrid.astro';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder.astro';
 import VideoList from '@/components/VideoList.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { categoryUrl, getCategories, getProducts, productUrl } from '@/lib/catalog';
 import type { CategoryId } from '@/lib/categories';
 import { getPage, getVideos } from '@/lib/pages';
+import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 
 const home = await getPage('home');
 const neozrc = await getPage('neozrc');
@@ -47,6 +49,7 @@ const card = (id: CategoryId) => {
     text: category.data.short,
     href: categoryUrl(id),
     count: products.filter((product) => product.data.category === id).length,
+    image: category.data.images[0],
   };
 };
 ---
@@ -62,6 +65,7 @@ const card = (id: CategoryId) => {
       <a href="#request" class="btn btn-primary">Подобрать систему окраски</a>
       <a href="/catalog/" class="btn btn-outline">Каталог</a>
     </Fragment>
+    {!heroImage && SHOW_PLACEHOLDERS && <PhotoPlaceholder slot="media" label="Видео или фото своего производства" />}
     {
       // sizes с запасом по высоте: кадр 16:9 или 16:10 заполняет блок 38, 24 и 16 rem.
       heroImage && (
@@ -90,17 +94,17 @@ const card = (id: CategoryId) => {
       </p>
       <div class="mt-8 grid gap-6 md:grid-cols-3">
         <LayerPlate>
-          <CategoryCard {...card('emali')} layer="enamel" />
-          <CategoryCard {...card('grunty')} layer="primer" />
+          <CategoryTile {...card('emali')} layer="enamel" />
+          <CategoryTile {...card('grunty')} layer="primer" />
         </LayerPlate>
         <LayerPlate>
-          <CategoryCard {...card('grunt-emali')} layer="single" />
+          <CategoryTile {...card('grunt-emali')} layer="single" />
         </LayerPlate>
         <LayerPlate>
-          <CategoryCard {...card('neozrc')} layer="zinc" />
+          <CategoryTile {...card('neozrc')} layer="zinc" />
         </LayerPlate>
       </div>
-      <div class="mt-6 flex"><CategoryCard {...card('vspomogatelnye')} layer="plain" /></div>
+      <div class="mt-6 flex"><CategoryTile {...card('vspomogatelnye')} layer="plain" /></div>
       <p class="mt-4 text-steel">Схема упрощённая, цвета условные. Систему под вашу задачу подберём по заявке.</p>
     </div>
   </section>
@@ -112,8 +116,9 @@ const card = (id: CategoryId) => {
       <ul class="mt-8 grid gap-6 md:grid-cols-3">
         {
           zinc.map((product) => (
-            <li class="border-t-2 border-graphite pt-4">
-              <h3>
+            <li class="border-t-2 border-graphite">
+              <PhotoGrid images={product.data.images.slice(0, 1)} wanted={['Фото тары']} columns={1} />
+              <h3 class="mt-4">
                 <a href={productUrl(product)} class="underline-offset-4 hover:underline">
                   {product.data.name}
                 </a>
@@ -125,7 +130,7 @@ const card = (id: CategoryId) => {
       </ul>
       <NeozrcComparison limit={5} />
       <a href="/neozrc/" class="btn btn-outline mt-8">Подробнее о NEOZRC</a>
-      <div class="mt-10 max-w-3xl empty:hidden"><VideoList videos={zincVideos} /></div>
+      <div class="mt-10 max-w-3xl empty:hidden"><VideoList videos={zincVideos} wanted="Видео: как производим NEOZRC" /></div>
     </div>
   </section>
 
@@ -137,7 +142,7 @@ const card = (id: CategoryId) => {
           home.industries.map((industry) => (
             <li class="border-t-2 border-graphite pt-4">
               <h3>{industry.name}</h3>
-              <PhotoGrid images={industry.images} />
+              <PhotoGrid images={industry.images} wanted={['Фото объекта']} columns={1} />
             </li>
           ))
         }
@@ -194,12 +199,12 @@ const card = (id: CategoryId) => {
   }
 
   {
-    homeVideos.length > 0 && (
+    (homeVideos.length > 0 || SHOW_PLACEHOLDERS) && (
       <section class="section">
         <div class="wrap">
           <h2 class="mb-8">О нас на видео</h2>
           <div class="max-w-3xl">
-            <VideoList videos={homeVideos} />
+            <VideoList videos={homeVideos} wanted="Видео: кто мы" />
           </div>
         </div>
       </section>

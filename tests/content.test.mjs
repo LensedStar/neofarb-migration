@@ -40,7 +40,7 @@ const valid = {
   'без правок': {},
   'с образцом продукта': { [PRODUCT]: product },
   'со ссылкой на существующий продукт': {
-    [PRODUCT]: swap(product, 'nextCoats: []', 'nextCoats: [other]'),
+    [PRODUCT]: swap(product, 'nextCoats: []', 'nextCoats: [{ name: "Другой", product: other }, { name: "Не из каталога" }]'),
     'src/content/products/other.yaml': swap(product, 'slug: test-product', 'slug: other'),
   },
   'с документом и датой без кавычек': {
@@ -72,7 +72,7 @@ const invalid = {
   'slug не совпадает с файлом': [{ [PRODUCT]: swap(product, 'slug: test-product', 'slug: other') }, /не совпадает/],
   'кириллица в имени файла': [{ 'src/content/products/тест.yaml': product }, /имя файла/],
   'файл .yml': [{ 'src/content/products/test-product.yml': product }, /имя файла/],
-  'битая ссылка nextCoats': [{ [PRODUCT]: swap(product, 'nextCoats: []', 'nextCoats: [missing]') }, /несуществующий продукт «missing»/],
+  'битая ссылка nextCoats': [{ [PRODUCT]: swap(product, 'nextCoats: []', 'nextCoats: [{ name: "Нет", product: missing }]') }, /несуществующий продукт «missing»/],
   'нет картинки': [{ [PRODUCT]: swap(product, 'images: []', 'images: [{ file: "./missing.jpg", alt: "Тест" }]') }, /missing\.jpg/],
   'нет PDF': [{ [PRODUCT]: swap(product, 'documents: []', 'documents: [{ type: TDS, file: "missing.pdf", version: "", date: "" }]') }, /Файла нет/],
   'ссылка на Drive вместо PDF': [{ [PRODUCT]: swap(product, 'documents: []', 'documents: [{ type: TDS, file: "https://drive.google.com/x.pdf", version: "", date: "" }]') }, /без пути/],
@@ -117,6 +117,16 @@ const invalid = {
   'битая ссылка на видео продукта': [
     { [PRODUCT]: swap(product, 'videos: []', 'videos: [missing]') },
     /несуществующий ролик «missing»/,
+  ],
+  'сравнение ссылается на несуществующий показатель': [
+    {
+      'src/content/pages/neozrc.yaml': swap(
+        readFileSync(join(root, 'src/content/pages/neozrc.yaml'), 'utf8'),
+        'neozrc-ac: "Адгезия покрытия',
+        'neozrc-ac: "Выдуманная адгезия',
+      ),
+    },
+    /в neozrc-ac нет показателя/,
   ],
   'удалена страница': [{ 'src/content/pages/about.yaml': null }, /нет файла about\.yaml/],
   'неизвестное поле страницы': [

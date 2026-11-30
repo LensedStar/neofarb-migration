@@ -1,6 +1,6 @@
 // Настоящая `astro build` в копии проекта с подменёнными файлами.
 import { spawn } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 export const root = resolve(import.meta.dirname, '..');
@@ -28,7 +28,11 @@ export function createSandbox(name) {
       const dir = join(base, String(counter++));
       mkdirSync(dir, { recursive: true });
       for (const item of ['src', 'public', 'astro.config.mjs', 'tsconfig.json', 'package.json']) {
-        cpSync(join(root, item), join(dir, item), { recursive: true });
+        // Настоящие PDF весят десятки мегабайт, для тестов хватает пустышек с теми же именами.
+        cpSync(join(root, item), join(dir, item), { recursive: true, filter: (path) => !path.endsWith('.pdf') });
+      }
+      for (const name of readdirSync(join(root, 'public/documents')).filter((file) => file.endsWith('.pdf'))) {
+        writeFileSync(join(dir, 'public/documents', name), '%PDF');
       }
       for (const [path, content] of Object.entries(files)) {
         const target = join(dir, path);

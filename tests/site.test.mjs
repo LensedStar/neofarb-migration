@@ -129,7 +129,9 @@ describe('боевая сборка', () => {
   test('в тексте нет следов пустых данных и TODO', () => {
     for (const file of files.filter((name) => name.endsWith('.html'))) {
       const html = readFileSync(join(dist, file), 'utf8');
-      assert.doesNotMatch(html, />\s*(?:0+|undefined|null|false|NaN|\[object Object\])\s*</, file);
+      // В ячейках таблиц 0 — настоящее значение из TDS.
+      const noCells = html.replace(/<td[^>]*>[^<]*<\/td>/g, '');
+      assert.doesNotMatch(noCells, />\s*(?:0+|undefined|null|false|NaN|\[object Object\])\s*</, file);
       assert.doesNotMatch(html, /TODO/, file);
     }
   });
@@ -148,6 +150,38 @@ describe('боевая сборка', () => {
     ]);
   });
 
+  test('TDS: у каждого продукта, кроме Индолак 50, есть PDF на своём домене', () => {
+    for (const { slug, url } of products) {
+      const links = [...main(url).matchAll(/href="(\/documents\/[^"]+\.pdf)"/g)].map((match) => match[1]);
+      if (slug === 'indolak-50') assert.deepEqual(links, []);
+      else assert.ok(links.length > 0 && links.every((link) => files.includes(link.slice(1))), url);
+    }
+  });
+
+  test('значения TDS доходят до страницы', () => {
+    const html = main('/catalog/grunty/epiprimer-hs/');
+    for (const text of ['72±5', 'Отвердитель №012', '8,3 м²/литр', '0,011-0,015 дюйм', 'До монтажной твёрдости', '5-6 часов', 'Жизнеспособность композиции при 20°C: 8 часов', 'канистра 2,5 кг']) {
+      assert.ok(html.includes(text), text);
+    }
+    assert.ok(html.includes('href="/catalog/emali/indopur/"'));
+  });
+
+  test('лист чужого бренда Reoflex не опубликован', () => {
+    assert.ok(!files.includes('documents/indocleaner-tds.pdf'));
+    assert.doesNotMatch(main('/catalog/vspomogatelnye/indocleaner/'), /Reoflex/i);
+  });
+
+  test('сравнение NEOZRC собрано из показателей трёх составов', () => {
+    const html = main('/neozrc/');
+    for (const text of ['2,0-2,5', '2,5-2,7', '1,2 – 1,5', 'до 400°С']) assert.ok(html.includes(text), text);
+  });
+
+  test('заглушек фото и видео в боевой сборке нет', () => {
+    for (const file of files.filter((name) => name.endsWith('.html'))) {
+      assert.doesNotMatch(readFileSync(join(dist, file), 'utf8'), /data-placeholder/, file);
+    }
+  });
+
   test('ISO ЭКОПОЛ не публикуем без разрешения', () => {
     for (const file of files.filter((name) => name.endsWith('.html'))) {
       assert.doesNotMatch(readFileSync(join(dist, file), 'utf8'), /ISO\s*(9001|14001)/, file);
@@ -164,6 +198,26 @@ describe('боевая сборка', () => {
   });
 });
 
+describe('превью', () => {
+  const sandbox = createSandbox('preview');
+  let dist = '';
+  before(async () => {
+    sandbox.clean();
+    const result = await sandbox.build({}, { SITE_ENV: 'preview' });
+    assert.equal(result.code, 0, result.output);
+    dist = result.dist;
+  });
+  after(sandbox.clean);
+
+  test('у каждого продукта четыре заглушки фото, страницы закрыты от индексации', () => {
+    for (const { url } of products) {
+      const html = readFileSync(join(dist, url, 'index.html'), 'utf8');
+      assert.equal(html.match(/data-placeholder/g)?.length, 4, url);
+      assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+    }
+  });
+});
+
 describe('страницы с данными', () => {
   const sandbox = createSandbox('site-filled');
   const png = readFileSync(join(root, 'tests/fixtures/pixel.png'));
@@ -174,7 +228,6 @@ describe('страницы с данными', () => {
       assert.match(source, from, path);
       return source.replace(from, to);
     }, readFileSync(join(root, path), 'utf8'));
-  const specs = (value) => `specs: [{ name: "Тестовый показатель", value: "${value}", unit: "ед.", standard: "" }]`;
   const video = (placement) =>
     `title: "Тестовый ролик ${placement}"\nsrc: "/videos/test.mp4"\nposter: "./t.png"\ncaptions: "/videos/test.vtt"\nowner: "ООО «ЭКОПОЛ»"\nplacement: [${placement}]\nconsent: true\n`;
 
@@ -182,17 +235,13 @@ describe('страницы с данными', () => {
     sandbox.clean();
     const result = await sandbox.build(
       {
-        'src/content/products/neozrc-ac.yaml': edit('src/content/products/neozrc-ac.yaml', [/^specs: .*$/m, specs('11')]),
-        'src/content/products/neozrc-es.yaml': edit(
-          'src/content/products/neozrc-es.yaml',
-          [/^specs: .*$/m, specs('22')],
-          [/^documents: .*$/m, 'documents: [{ type: TDS, file: "test.pdf", version: "1", date: "2000-01-31" }]'],
-        ),
+        'src/content/products/indolak-50.yaml': edit('src/content/products/indolak-50.yaml', [
+          /^documents: .*$/m,
+          'documents: [{ type: TDS, file: "test.pdf", version: "1", date: "2000-01-31" }]',
+        ]),
         'src/content/pages/neozrc.yaml': edit(
           'src/content/pages/neozrc.yaml',
           [/^coldGalvanizing: .*$/m, 'coldGalvanizing: "Тестовое определение"'],
-          [/^systems: .*$/m, 'systems: [{ title: "Тестовая система", layers: ["Слой 1"] }]'],
-          [/^limitations: .*$/m, 'limitations: ["Тестовое ограничение"]'],
         ),
         'src/content/products/indopur.yaml': edit(
           'src/content/products/indopur.yaml',
@@ -238,7 +287,7 @@ describe('страницы с данными', () => {
 
   test('главная показывает кейсы, видео и сравнение NEOZRC', () => {
     const html = main('/');
-    for (const text of ['Кейсы и клиенты', 'Тестовый объект', 'О нас на видео', 'Тестовый показатель', 'Видео: ООО «ЭКОПОЛ»']) {
+    for (const text of ['Кейсы и клиенты', 'Тестовый объект', 'О нас на видео', 'Плотность, г/см³', 'Видео: ООО «ЭКОПОЛ»']) {
       assert.ok(html.includes(text), text);
     }
   });
@@ -272,7 +321,7 @@ describe('страницы с данными', () => {
 
   test('документы: список с размером, датой и владельцем', () => {
     const html = main('/documents/');
-    for (const text of ['NEOZRC ES: Техническое описание (TDS)', '31.01.2000', '1 КБ', 'Выдан: ООО «ЭКОПОЛ»', '3 документа']) {
+    for (const text of ['Индолак 50: Техническое описание (TDS)', '31.01.2000', '1 КБ', 'Выдан: ООО «ЭКОПОЛ»', '23 документа']) {
       assert.ok(html.includes(text), text);
     }
   });

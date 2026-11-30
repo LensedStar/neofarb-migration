@@ -1,13 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
-import { getImage, Picture } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { categoryUrl, componentsLabel, getCategories, getProducts, productUrl, tdsHref, type Product } from '@/lib/catalog';
 import { productDocuments } from '@/lib/documents';
+import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 import Breadcrumbs from './Breadcrumbs.astro';
 import DocumentList from './DocumentList.astro';
+import TdsNotes from './TdsNotes.astro';
 import JsonLd from './JsonLd.astro';
 import SideBlock from './SideBlock.astro';
+import ProductGallery from './ProductGallery.astro';
 import SpecTable from './SpecTable.astro';
 import VideoList from './VideoList.astro';
 
@@ -20,7 +23,12 @@ const { data } = product;
 const category = (await getCategories()).find((item) => item.id === data.category);
 const categoryName = category?.data.name ?? '';
 const all = await getProducts();
-const nextCoats = data.nextCoats.flatMap((ref) => all.find((item) => item.id === ref.id) ?? []);
+const nextCoats = data.nextCoats.map((item) => ({
+  name: item.name,
+  product: all.find((product) => product.id === item.product?.id),
+}));
+// Жизнеспособность и предупреждения относятся к смешиванию, у однокомпонентных — к подготовке материала.
+const mixingTitle = data.mixing.length > 0 ? 'Смешивание компонентов' : 'Подготовка материала';
 const videoIds = data.videos.map((video) => video.id);
 const videos = await getCollection('videos', (video) => videoIds.includes(video.id));
 const documents = productDocuments(product);
@@ -32,14 +40,14 @@ const facts = [
   ['Компоненты', componentsLabel(data.components)],
   ['Основа', data.base],
 ].filter(([, value]) => value);
-const thinner = [data.thinner.name, data.thinner.percent].filter(Boolean).join(', ');
+const thinner = [data.thinner.name, data.thinner.percent].filter(Boolean).join(': ');
 
 // Именно boolean: число 0 Astro напечатал бы на странице.
 const any = (...values: (string | unknown[])[]) => values.some((value) => value.length > 0);
 const has = {
-  description: any(data.description, data.properties),
+  description: any(data.description, data.properties, data.notes.properties ?? []),
   surface: any(data.substrates, data.surfacePrep, data.conditions),
-  application: any(thinner, data.hardeners, data.thickness, data.application, data.drying),
+  application: any(thinner, data.hardeners, data.mixing, data.thickness, data.application, data.drying, data.notes.mixing ?? []),
   packaging: any(data.packaging, data.storage),
 };
 
@@ -69,7 +77,7 @@ const schema = {
   <JsonLd data={schema} />
   <div class="bg-surface">
     <div class="wrap pt-4"><Breadcrumbs items={breadcrumbs} current={data.name} /></div>
-    <div class:list={['wrap grid gap-8 pt-6 pb-12', image && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16']}>
+    <div class:list={['wrap grid gap-8 pt-6 pb-12', (image || SHOW_PLACEHOLDERS) && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16']}>
       <div>
         <h1>{data.name}</h1>
         {data.summary && <p class="mt-4 max-w-[50ch] text-lead">{data.summary}</p>}
@@ -88,20 +96,7 @@ const schema = {
           {tds && <a href={tds} class="btn btn-outline">Скачать TDS</a>}
         </div>
       </div>
-      {
-        image && (
-          <Picture
-            src={image.file}
-            alt={image.alt}
-            formats={['avif', 'webp']}
-            widths={[400, 800, 1200]}
-            sizes="(width >= 80rem) 32rem, 92vw"
-            loading="eager"
-            fetchpriority="high"
-            class="aspect-[4/3] w-full object-contain"
-          />
-        )
-      }
+      <ProductGallery images={data.images} />
     </div>
   </div>
 
@@ -116,6 +111,7 @@ const schema = {
               {data.properties.map((item) => <li>{item}</li>)}
             </ul>
           )}
+          <TdsNotes notes={data.notes.properties} />
         </SideBlock>
       )
     }
@@ -144,9 +140,9 @@ const schema = {
           {data.surfacePrep.length > 0 && (
             <>
               <h3 class="mb-2">Подготовка</h3>
-              <ul class="mb-6 list-disc space-y-1 pl-5">
-                {data.surfacePrep.map((item) => <li>{item}</li>)}
-              </ul>
+              <div class="mb-6 max-w-[70ch] space-y-4">
+                {data.surfacePrep.map((item) => <p class="whitespace-pre-line">{item}</p>)}
+              </div>
             </>
           )}
           {data.conditions && (
@@ -178,14 +174,27 @@ const schema = {
                 )}
               </dl>
             )}
+            <TdsNotes notes={data.notes.thinner} />
+            {(data.mixing.length > 0 || (data.notes.mixing ?? []).length > 0) && (
+              <div>
+                <h3 class="mb-2">{mixingTitle}</h3>
+                <SpecTable
+                  caption="Смешивание компонентов"
+                  columns={['Компонент', 'По объему, %', 'По массе, %']}
+                  rows={data.mixing.map((row) => [row.component, row.byVolume, row.byMass])}
+                />
+                <TdsNotes notes={data.notes.mixing} />
+              </div>
+            )}
             {data.thickness.length > 0 && (
               <div>
                 <h3 class="mb-2">Толщина и расход</h3>
                 <SpecTable
                   caption="Толщина и расход"
-                  columns={['Мокрый слой, мкм', 'Сухой слой, мкм', 'Расход', 'Единица']}
-                  rows={data.thickness.map((row) => [row.wetUm, row.dryUm, row.coverage, row.unit])}
+                  columns={['Мокрая плёнка, мкм', 'Сухая плёнка, мкм', 'Теоретический расход']}
+                  rows={data.thickness.map((row) => [row.wetUm, row.dryUm, [row.coverage, row.unit].filter(Boolean).join(' ')])}
                 />
+                <TdsNotes notes={data.notes.thickness} />
               </div>
             )}
             {data.application.length > 0 && (
@@ -193,19 +202,21 @@ const schema = {
                 <h3 class="mb-2">Способы нанесения</h3>
                 <SpecTable
                   caption="Способы нанесения"
-                  columns={['Способ', 'Давление', 'Сопло', 'Слои']}
-                  rows={data.application.map((row) => [row.method, row.pressure, row.nozzle, row.coats])}
+                  columns={['Способ', 'Давление', 'Диаметр сопла', 'Количество слоёв', 'Разбавитель']}
+                  rows={data.application.map((row) => [row.method, row.pressure, row.nozzle, row.coats, row.thinner])}
                 />
+                <TdsNotes notes={data.notes.application} />
               </div>
             )}
-            {data.drying.length > 0 && (
+            {(data.drying.length > 0 || (data.notes.drying ?? []).length > 0) && (
               <div>
                 <h3 class="mb-2">Сушка</h3>
                 <SpecTable
                   caption="Сушка"
-                  columns={['Температура, °C', 'От пыли', 'На отлип', 'До перемещения']}
-                  rows={data.drying.map((row) => [row.tempC, row.dustFree, row.tackFree, row.handling])}
+                  columns={['Условия', 'От пыли', 'На отлип', data.dryingLabel, 'До полировки']}
+                  rows={data.drying.map((row) => [row.tempC, row.dustFree, row.tackFree, row.handling, row.polishing])}
                 />
+                <TdsNotes notes={data.notes.drying} />
               </div>
             )}
           </div>
@@ -215,18 +226,29 @@ const schema = {
     {
       nextCoats.length > 0 && (
         <SideBlock title="Система покрытий">
-          <p class="mb-3">Совместимые и последующие материалы:</p>
+          <p class="mb-3">Последующие покрытия:</p>
           <ul class="space-y-1">
             {nextCoats.map((item) => (
               <li>
-                <a href={productUrl(item)} class="link inline-block py-1">
-                  {item.data.name}
-                </a>
+                {item.product ? (
+                  <a href={productUrl(item.product)} class="link inline-block py-1">
+                    {item.name}
+                  </a>
+                ) : (
+                  <span class="inline-block py-1">{item.name}</span>
+                )}
               </li>
             ))}
           </ul>
         </SideBlock>
       )
+    }
+    {
+      data.extra.map((section) => (
+        <SideBlock title={section.title}>
+          <p class="max-w-[70ch] whitespace-pre-line">{section.text}</p>
+        </SideBlock>
+      ))
     }
     {
       has.packaging && (

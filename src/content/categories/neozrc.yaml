@@ -2,4 +2,5 @@ name: "NEOZRC"
 order: 5
 short: "Цинконаполненные составы, наше производство" # TODO: черновик, утвердить
 description: "" # у NEOZRC своя страница: pages/neozrc.yaml
+images: [] # TODO: фото категории
 oldPath: ""

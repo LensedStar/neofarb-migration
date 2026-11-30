@@ -88,14 +88,41 @@ const products = defineCollection({
         specs: z.array(z.strictObject({ name: required, value: required, unit: text, standard: text })),
         surfacePrep: z.array(required),
         conditions: text,
+        mixing: z.array(z.strictObject({ component: required, byVolume: text, byMass: text })),
         thinner: z.strictObject({ name: text, percent: text }).partial(),
         hardeners: z.array(required),
         thickness: z.array(z.strictObject({ wetUm: text, dryUm: text, coverage: text, unit: text })),
-        application: z.array(z.strictObject({ method: required, pressure: text, nozzle: text, coats: text })),
-        drying: z.array(z.strictObject({ tempC: text, dustFree: text, tackFree: text, handling: text })),
-        nextCoats: z.array(reference('products')),
+        application: z.array(
+          z.strictObject({ method: required, pressure: text, nozzle: text, coats: text, thinner: text.default('') }),
+        ),
+        // Заголовок последней колонки сушки в TDS бывает разным.
+        dryingLabel: text,
+        drying: z.array(
+          z.strictObject({
+            tempC: text,
+            dustFree: text,
+            tackFree: text,
+            handling: text,
+            polishing: text.default(''),
+          }),
+        ),
+        // product — если материал есть в каталоге.
+        nextCoats: z.array(z.strictObject({ name: required, product: reference('products').optional() })),
         packaging: z.array(required),
         storage: text,
+        // Примечания TDS к блокам страницы.
+        notes: z
+          .strictObject({
+            properties: z.array(required),
+            mixing: z.array(required),
+            thinner: z.array(required),
+            thickness: z.array(required),
+            application: z.array(required),
+            drying: z.array(required),
+          })
+          .partial(),
+        // Разделы TDS, которым нет отдельного поля.
+        extra: z.array(z.strictObject({ title: required, text: required })),
         images: photos(image),
         videos: z.array(reference('videos')),
         documents: z.array(
@@ -112,12 +139,13 @@ const products = defineCollection({
 
 const categories = defineCollection({
   loader: yaml('categories'),
-  schema: z.strictObject({
+  schema: ({ image }) => z.strictObject({
     name: required,
     order: z.int().positive(),
     // Подпись на схеме слоёв и вступление на странице категории.
     short: text,
     description: text,
+    images: photos(image),
     // Для 301-редиректа на боевом сервере.
     oldPath: z.union([z.literal(''), z.string().regex(/^\/page\d+\.html$/)]),
   }),
@@ -198,6 +226,10 @@ const pages = defineCollection({
         intro: required,
         coldGalvanizing: text,
         facts,
+        // Строки сравнения: названия показателей в specs каждого состава.
+        comparison: z.array(
+          z.strictObject({ name: required, 'neozrc-ac': text, 'neozrc-es': text, 'neozrc-shine-ac': text }),
+        ),
         systems: z.array(z.strictObject({ title: required, layers: z.array(required).min(1) })),
         limitations: z.array(required),
       }),

@@ -4,6 +4,9 @@ dist/
 .astro/
 .netlify/
 
+# Исходные PDF с Google Drive, на сайт идут копии из public/documents
+source/
+
 # Снимки макетов для согласования
 mockups/
 

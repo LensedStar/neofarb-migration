@@ -1,17 +1,23 @@
 ---
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
 
 interface Props {
   images: { file: ImageMetadata; alt: string }[];
+  /** Какие фото нужны. Заглушки показываем, пока нет ни одного настоящего. */
+  wanted?: string[];
+  columns?: 1 | 2;
 }
 
-const { images } = Astro.props;
+const { images, wanted = [], columns = 2 } = Astro.props;
+const missing = SHOW_PLACEHOLDERS && images.length === 0 ? wanted : [];
 ---
 
 {
-  images.length > 0 && (
-    <div class="mt-6 grid gap-6 md:grid-cols-2">
+  images.length + missing.length > 0 && (
+    <div class:list={['mt-4 grid gap-6', columns === 2 && 'md:grid-cols-2']}>
       {images.map((image) => (
         <Picture
           src={image.file}
@@ -21,6 +27,11 @@ const { images } = Astro.props;
           sizes="(width >= 80rem) 28rem, (width >= 48rem) 45vw, 92vw"
           class="aspect-[4/3] w-full object-cover"
         />
+      ))}
+      {missing.map((label) => (
+        <div class="relative aspect-[4/3]">
+          <PhotoPlaceholder label={label} />
+        </div>
       ))}
     </div>
   )

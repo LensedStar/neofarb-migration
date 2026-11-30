@@ -1,26 +1,33 @@
-# Из инвентаря PRD. Остальное — из TDS, задача T3.
+# Данные из TDS перенесены дословно, включая опечатки. Не править.
+# Текст — из PDF «Вспомогательные материалы и универсальные добавки». По ссылке с сайта лежал лист Reoflex RX N-10, другой бренд: не прикреплён.
 slug: indocleaner
-name: "Антисиликон Indocleaner" # TODO: сверить с TDS
+name: "Антисиликон Indocleaner"
 brand: INDOCOAT
 category: vspomogatelnye
-summary: "Предназначен для очистки и обезжиривания пластиковых и металлических деталей от силикона, продуктов шлифовки и других загрязнений." # neofarb.by, 30.11.2026. TODO: сверить с TDS
-description: "" # TODO
-components: "" # TODO
-base: "" # TODO
-substrates: [] # TODO
-properties: [] # TODO
-specs: [] # TODO
-surfacePrep: [] # TODO
-conditions: "" # TODO
-thinner: {} # TODO
-hardeners: [] # TODO
-thickness: [] # TODO
-application: [] # TODO
-drying: [] # TODO
-nextCoats: [] # TODO
-packaging: [] # TODO
-storage: "" # TODO
-images: [] # TODO
+summary: "Предназначен для очистки и обезжиривания пластиковых и металлических деталей от силикона, продуктов шлифовки и других загрязнений." # neofarb.by, 30.11.2026.
+description: "Антисиликон Indocleaner предназначен для очистки и обезжиривания пластиковых и металлических деталей, заводского или шлифованного покрытия, а также шпатлеванных и грунтованных поверхностей от силикона, продуктов шлифовки и других загрязнений."
+components: "" # в TDS нет
+base: "" # в TDS нет
+substrates: [] # в TDS нет
+properties: [] # в TDS нет
+specs: [] # в TDS нет
+surfacePrep: [] # в TDS нет
+conditions: "" # в TDS нет
+mixing: [] # в TDS нет
+thinner: {} # в TDS нет
+hardeners: [] # в TDS нет
+thickness: [] # в TDS нет
+application: [] # в TDS нет
+dryingLabel: "" # в TDS нет
+drying: [] # в TDS нет
+nextCoats: [] # в TDS нет
+packaging: [] # в TDS нет
+storage: "" # в TDS нет
+notes: {} # в TDS нет
+extra:
+  - { title: "Применение", text: "Средство Антисиликон Indocleaner необходимо нанести на обрабатываемую поверхность с помощью салфетки или распылителя. Не дожидаясь испарения, протереть насухо салфеткой." }
+images: [] # TODO: фото тары, покрытия, нанесения, объекта
 videos: [] # TODO
-documents: [] # TODO
+documents:
+  - { type: TDS, file: "additives-tds.pdf", version: "", date: "" } # TODO: версия и дата
 sourceDriveId: "1WTD2PQDSp2hxJkKVQTew0wzrGRSRQ7aK"

@@ -13,14 +13,18 @@ specs:
   - { name: "Тестовый показатель", value: "1.10", unit: "ед.", standard: "" }
 surfacePrep: []
 conditions: ""
+mixing: []
 thinner: {}
 hardeners: []
 thickness: []
 application: []
+dryingLabel: ""
 drying: []
 nextCoats: []
 packaging: []
 storage: ""
+notes: {}
+extra: []
 images: []
 videos: []
 documents: []

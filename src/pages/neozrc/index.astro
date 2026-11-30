@@ -1,8 +1,10 @@
 ---
+import { Picture } from 'astro:assets';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import DocumentList from '@/components/DocumentList.astro';
 import FactStrip from '@/components/FactStrip.astro';
 import NeozrcComparison from '@/components/NeozrcComparison.astro';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder.astro';
 import ProductCard from '@/components/ProductCard.astro';
 import SideBlock from '@/components/SideBlock.astro';
 import VideoList from '@/components/VideoList.astro';
@@ -10,6 +12,7 @@ import PageLayout from '@/layouts/PageLayout.astro';
 import { componentsLabel, getProducts, productUrl, tdsHref } from '@/lib/catalog';
 import { companyDocuments } from '@/lib/documents';
 import { getPage, getVideos } from '@/lib/pages';
+import { PRODUCT_PHOTOS, SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 
 const page = await getPage('neozrc');
 const products = await getProducts('neozrc');
@@ -49,7 +52,20 @@ const documents = await companyDocuments('ЧП «Неофарб»');
               href={productUrl(product)}
               tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
               tdsHref={tdsHref(product)}
-            />
+            >
+              {!product.data.images[0] && SHOW_PLACEHOLDERS && <PhotoPlaceholder slot="media" label={PRODUCT_PHOTOS[0]} />}
+              {product.data.images[0] && (
+                <Picture
+                  slot="media"
+                  src={product.data.images[0].file}
+                  alt={product.data.images[0].alt}
+                  formats={['avif', 'webp']}
+                  widths={[320, 640]}
+                  sizes="(width >= 48rem) 18rem, 92vw"
+                  class="absolute inset-0 size-full object-contain"
+                />
+              )}
+            </ProductCard>
           ))
         }
       </div>
@@ -74,9 +90,9 @@ const documents = await companyDocuments('ЧП «Неофарб»');
       )
     }
     {
-      videos.length > 0 && (
+      (videos.length > 0 || SHOW_PLACEHOLDERS) && (
         <SideBlock title="Видео">
-          <VideoList videos={videos} />
+          <VideoList videos={videos} wanted="Видео: как производим NEOZRC" />
         </SideBlock>
       )
     }

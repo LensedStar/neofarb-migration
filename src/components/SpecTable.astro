@@ -29,11 +29,11 @@ const visible = columns.map((_, index) => index).filter((index) => rows.some((ro
             <tr class="border-b border-line">
               {visible.map((index) =>
                 index === 0 ? (
-                  <th scope="row" class="max-w-56 py-3 pr-6 align-top font-normal">
+                  <th scope="row" class="max-w-72 min-w-32 py-3 pr-6 align-top font-normal whitespace-pre-line">
                     {row[index]}
                   </th>
                 ) : (
-                  <td class="max-w-56 py-3 pr-6 align-top">{row[index]}</td>
+                  <td class="max-w-80 py-3 pr-6 align-top whitespace-pre-line">{row[index]}</td>
                 ),
               )}
             </tr>

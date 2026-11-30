@@ -2,7 +2,9 @@
 import { Picture } from 'astro:assets';
 import { catalogItem, componentsLabel, productUrl, tdsHref, type Product } from '@/lib/catalog';
 import type { FilterGroup } from '@/lib/types';
+import { PRODUCT_PHOTOS, SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 import FilterLayout from './FilterLayout.astro';
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
 import ProductCard from './ProductCard.astro';
 
 interface Props {
@@ -31,6 +33,7 @@ const { products, groups } = Astro.props;
             tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
             tdsHref={tdsHref(product)}
           >
+            {!product.data.images[0] && SHOW_PLACEHOLDERS && <PhotoPlaceholder slot="media" label={PRODUCT_PHOTOS[0]} />}
             {product.data.images[0] && (
               <Picture
                 slot="media"

@@ -1,0 +1,18 @@
+---
+// Заглушка вместо фото. Заполняет родителя с position: relative. Только вне боевой сборки.
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<span class="placeholder absolute inset-0 flex items-center justify-center border border-line p-1 text-center text-graphite" data-placeholder>
+  <span class="bg-white px-1 leading-tight">{label}</span>
+</span>
+
+<style>
+  .placeholder {
+    background: repeating-linear-gradient(-45deg, var(--color-surface) 0 14px, var(--color-line) 14px 15px);
+  }
+</style>

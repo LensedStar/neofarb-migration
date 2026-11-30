@@ -13,8 +13,10 @@ export async function assertContentIntegrity(): Promise<void> {
   const videos = new Set((await getCollection('videos')).map((video) => video.id));
   for (const product of products) {
     for (const next of product.data.nextCoats) {
-      if (!slugs.has(next.id)) {
-        problems.push(`products/${product.id}.yaml: в nextCoats указан несуществующий продукт «${next.id}»`);
+      if (next.product && !slugs.has(next.product.id)) {
+        problems.push(
+          `products/${product.id}.yaml: в nextCoats указан несуществующий продукт «${next.product.id}»`,
+        );
       }
     }
     for (const video of product.data.videos) {
@@ -36,6 +38,17 @@ export async function assertContentIntegrity(): Promise<void> {
   }
 
   const pages = await getCollection('pages');
+  const neozrc = pages.find((page) => page.id === 'neozrc')?.data;
+  if (neozrc?.page === 'neozrc') {
+    for (const row of neozrc.comparison) {
+      for (const id of ['neozrc-ac', 'neozrc-es', 'neozrc-shine-ac'] as const) {
+        const specs = products.find((product) => product.id === id)?.data.specs ?? [];
+        if (row[id] && !specs.some((spec) => spec.name === row[id])) {
+          problems.push(`pages/neozrc.yaml: в ${id} нет показателя «${row[id]}»`);
+        }
+      }
+    }
+  }
   for (const id of ['home', 'neozrc', 'about']) {
     if (pages.find((page) => page.id === id)?.data.page !== id) problems.push(`pages: нет файла ${id}.yaml с page: ${id}`);
   }

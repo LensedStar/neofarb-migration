@@ -10,6 +10,7 @@ import VideoList from '@/components/VideoList.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { companyDocuments } from '@/lib/documents';
 import { getPage, getVideos } from '@/lib/pages';
+import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 
 const page = await getPage('about');
 const videos = await getVideos('about');
@@ -50,7 +51,7 @@ const hasProduction = Boolean(page.production.text || page.production.images.len
       hasProduction && (
         <SideBlock title="Своё производство">
           {page.production.text && <p class="max-w-[70ch]">{page.production.text}</p>}
-          <PhotoGrid images={page.production.images} />
+          <PhotoGrid images={page.production.images} wanted={['Линия NEOZRC', 'Лаборатория']} />
           <a href="/neozrc/" class="btn btn-outline mt-6">Составы NEOZRC</a>
         </SideBlock>
       )
@@ -60,7 +61,7 @@ const hasProduction = Boolean(page.production.text || page.production.images.len
         <SideBlock title="Склад">
           {page.warehouse.text && <p class="max-w-[70ch]">{page.warehouse.text}</p>}
           {warehouse?.address && <p>{warehouse.address}</p>}
-          <PhotoGrid images={page.warehouse.images} />
+          <PhotoGrid images={page.warehouse.images} wanted={['Склад', 'Отгрузка']} />
         </SideBlock>
       )
     }
@@ -89,9 +90,9 @@ const hasProduction = Boolean(page.production.text || page.production.images.len
       )
     }
     {
-      videos.length > 0 && (
+      (videos.length > 0 || SHOW_PLACEHOLDERS) && (
         <SideBlock title="Видео">
-          <VideoList videos={videos} />
+          <VideoList videos={videos} wanted="Видео: кто мы" />
         </SideBlock>
       )
     }

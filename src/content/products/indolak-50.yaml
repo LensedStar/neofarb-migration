@@ -1,9 +1,9 @@
-# Из инвентаря PRD. Остальное — из TDS, задача T3.
+# TODO: TDS нет, запросить у заказчика.
 slug: indolak-50
 name: "Индолак 50" # TODO: сверить с TDS
 brand: INDOCOAT
 category: emali
-summary: "Однокомпонентная быстросохнущая эмаль на основе алкидных и виниловых смол. Обладает коротким временем сушки, хорошей стойкостью к УФ излучению и высокой атмосферостойкостью." # neofarb.by, 30.11.2026. TODO: сверить с TDS
+summary: "Однокомпонентная быстросохнущая эмаль на основе алкидных и виниловых смол. Обладает коротким временем сушки, хорошей стойкостью к УФ излучению и высокой атмосферостойкостью." # neofarb.by, 30.11.2026.
 description: "" # TODO
 components: "" # TODO
 base: "" # TODO
@@ -12,15 +12,19 @@ properties: [] # TODO
 specs: [] # TODO
 surfacePrep: [] # TODO
 conditions: "" # TODO
+mixing: [] # TODO
 thinner: {} # TODO
 hardeners: [] # TODO
 thickness: [] # TODO
 application: [] # TODO
+dryingLabel: "" # TODO
 drying: [] # TODO
 nextCoats: [] # TODO
 packaging: [] # TODO
 storage: "" # TODO
-images: [] # TODO
+notes: {} # TODO
+extra: [] # TODO
+images: [] # TODO: фото тары, покрытия, нанесения, объекта
 videos: [] # TODO
 documents: [] # TODO
 sourceDriveId: "" # TODO: ссылки на сайте нет, запросить TDS

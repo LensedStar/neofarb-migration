@@ -1,6 +1,7 @@
 ---
-// Сравнение строится только из показателей TDS (specs), которые есть хотя бы у двух составов.
+// Значения берутся из показателей TDS (specs), соответствие строк задано в pages/neozrc.yaml.
 import { getProducts } from '@/lib/catalog';
+import { getPage } from '@/lib/pages';
 import SpecTable from './SpecTable.astro';
 
 interface Props {
@@ -8,20 +9,17 @@ interface Props {
   limit?: number;
 }
 
+const ids = ['neozrc-ac', 'neozrc-es', 'neozrc-shine-ac'] as const;
+const { comparison } = await getPage('neozrc');
 const products = await getProducts('neozrc');
-const names = [...new Set(products.flatMap((product) => product.data.specs.map((spec) => spec.name)))];
-const rows = names
-  .map((name) => [
-    name,
-    ...products.map((product) =>
-      product.data.specs
-        .filter((spec) => spec.name === name)
-        .map((spec) => [spec.value, spec.unit].filter(Boolean).join(' '))
-        .join('; '),
-    ),
-  ])
-  .filter((row) => row.slice(1).filter(Boolean).length >= 2)
-  .slice(0, Astro.props.limit);
+const find = (id: (typeof ids)[number]) => products.find((product) => product.id === id);
+const rows = comparison.slice(0, Astro.props.limit).map((row) => [
+  row.name,
+  ...ids.map((id) => {
+    const spec = find(id)?.data.specs.find((item) => item.name === row[id]);
+    return spec ? [spec.value, spec.unit].filter(Boolean).join(' ') : '—';
+  }),
+]);
 ---
 
 {
@@ -29,7 +27,7 @@ const rows = names
     <div class="mt-8">
       <SpecTable
         caption="Сравнение составов NEOZRC по TDS"
-        columns={['Показатель', ...products.map((product) => product.data.name)]}
+        columns={['Показатель', ...ids.map((id) => find(id)?.data.name ?? '')]}
         rows={rows}
       />
     </div>

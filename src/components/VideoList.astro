@@ -1,15 +1,27 @@
 ---
 import { Picture } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
 import VideoFacade from './VideoFacade.astro';
 
 interface Props {
   videos: CollectionEntry<'videos'>[];
+  /** Какой ролик нужен: подпись заглушки. */
+  wanted?: string;
 }
 
-const { videos } = Astro.props;
+const { videos, wanted } = Astro.props;
+const showWanted = SHOW_PLACEHOLDERS && wanted && videos.length === 0;
 ---
 
+{
+  showWanted && (
+    <div class="relative aspect-video">
+      <PhotoPlaceholder label={wanted} />
+    </div>
+  )
+}
 {
   videos.length > 0 && (
     <div class="space-y-8">

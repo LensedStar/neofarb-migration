@@ -1,0 +1,10 @@
+---
+interface Props {
+  data: Record<string, unknown>;
+}
+
+// Экранируем <, чтобы текст из данных не смог закрыть тег script.
+const json = JSON.stringify({ '@context': 'https://schema.org', ...Astro.props.data }).replaceAll('<', '\\u003c');
+---
+
+<script type="application/ld+json" is:inline set:html={json} />

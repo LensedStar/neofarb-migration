@@ -1,4 +1,5 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { getEntry } from 'astro:content';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
@@ -9,6 +10,8 @@ import BaseLayout from './BaseLayout.astro';
 interface Props {
   title: string;
   description: string;
+  image?: ImageMetadata;
+  noindex?: boolean;
   /** Подставляется в форму заявки. */
   product?: string;
   /**
@@ -20,12 +23,12 @@ interface Props {
   contacts?: Contacts;
 }
 
-const { title, description, product, request = 'auto' } = Astro.props;
+const { title, description, image, noindex, product, request = 'auto' } = Astro.props;
 const contacts = Astro.props.contacts ?? (await getEntry('contacts', 'main'))?.data;
 if (!contacts) throw new Error('contacts: нужен один файл main.yaml');
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} image={image} noindex={noindex}>
   <a href="#main" class="btn btn-primary fixed top-2 left-2 z-30 -translate-y-20 focus:translate-y-0">К содержанию</a>
   <slot name="banner" />
   <Header contacts={contacts} requestHref={request === 'none' ? '/contacts/#request' : '#request'} />

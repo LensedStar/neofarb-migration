@@ -1,11 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
-import { Picture } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { categoryUrl, componentsLabel, getCategories, getProducts, productUrl, tdsHref, type Product } from '@/lib/catalog';
 import { productDocuments } from '@/lib/documents';
 import Breadcrumbs from './Breadcrumbs.astro';
 import DocumentList from './DocumentList.astro';
+import JsonLd from './JsonLd.astro';
 import SideBlock from './SideBlock.astro';
 import SpecTable from './SpecTable.astro';
 import VideoList from './VideoList.astro';
@@ -47,12 +48,25 @@ const breadcrumbs = [
   { label: 'Каталог', href: '/catalog/' },
   { label: categoryName, href: categoryUrl(data.category) },
 ];
-const title = `${data.name} — ${categoryName}, ${data.brand} — «Неофарб»`;
+const title = [data.name, [...new Set([categoryName, data.brand])].join(', '), '«Неофарб»'].join(' — ');
 const description =
   data.summary || `${data.name}, ${data.brand}, категория «${categoryName}». Характеристики, документы и заявка в ЧП «Неофарб».`;
+
+// Без цен, наличия и рейтингов: их нет в данных.
+const schemaImage = image && (await getImage({ src: image.file, width: 1200, format: 'jpg' }));
+const schema = {
+  '@type': 'Product',
+  name: data.name,
+  brand: { '@type': 'Brand', name: data.brand },
+  category: categoryName,
+  url: new URL(productUrl(product), Astro.site).href,
+  ...(data.summary && { description: data.summary }),
+  ...(schemaImage && { image: new URL(schemaImage.src, Astro.site).href }),
+};
 ---
 
-<PageLayout title={title} description={description} product={data.name}>
+<PageLayout title={title} description={description} product={data.name} image={image?.file}>
+  <JsonLd data={schema} />
   <div class="bg-surface">
     <div class="wrap pt-4"><Breadcrumbs items={breadcrumbs} current={data.name} /></div>
     <div class:list={['wrap grid gap-8 pt-6 pb-12', image && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16']}>

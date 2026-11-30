@@ -1,12 +1,21 @@
 ---
+import JsonLd from './JsonLd.astro';
+
 interface Props {
   items: { label: string; href: string }[];
   current: string;
 }
 
 const { items, current } = Astro.props;
+const trail = [...items, { label: current, href: Astro.url.pathname }].map((item, index) => ({
+  '@type': 'ListItem',
+  position: index + 1,
+  name: item.label,
+  item: new URL(item.href, Astro.site).href,
+}));
 ---
 
+<JsonLd data={{ '@type': 'BreadcrumbList', itemListElement: trail }} />
 <nav aria-label="Хлебные крошки">
   <ol class="flex flex-wrap items-center gap-x-2">
     {

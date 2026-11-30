@@ -54,14 +54,25 @@ describe('боевая сборка', () => {
     for (const { url, slug } of products) assert.ok(page(url.replace(`${slug}/`, '')).includes(`href="${url}"`), url);
   });
 
-  test('на каждой странице lang, один H1, canonical; title и description не повторяются', () => {
+  test('на каждой странице lang, один H1, canonical, Open Graph; title и description не повторяются', () => {
     const titles = new Set();
     const descriptions = new Set();
     const pages = files.filter((file) => file.endsWith('.html'));
     for (const file of pages) {
       const html = readFileSync(join(dist, file), 'utf8');
       assert.match(html, /<html lang="ru"/, file);
-      assert.match(html, /<link rel="canonical" href="https:\/\/neofarb\.by\//, file);
+      if (file === '404.html') {
+        assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+        assert.doesNotMatch(html, /rel="canonical"/);
+      } else {
+        const url = `https://neofarb.by/${file.replace(/index\.html$/, '')}`;
+        assert.ok(html.includes(`<link rel="canonical" href="${url}">`), file);
+        assert.ok(html.includes(`<meta property="og:url" content="${url}">`), file);
+        assert.doesNotMatch(html, /name="robots"/, file);
+      }
+      for (const name of ['og:title', 'og:description', 'og:type', 'og:locale']) {
+        assert.match(html, new RegExp(`<meta property="${name}" content="[^"]+"`), file);
+      }
       assert.equal(html.match(/<h1[ >]/g)?.length, 1, file);
       titles.add(html.match(/<title>([^<]+)<\/title>/)?.[1]);
       descriptions.add(html.match(/<meta name="description" content="([^"]+)"/)?.[1]);
@@ -69,6 +80,33 @@ describe('боевая сборка', () => {
     assert.ok(!titles.has(undefined) && !descriptions.has(undefined));
     assert.equal(titles.size, pages.length, 'title');
     assert.equal(descriptions.size, pages.length, 'description');
+  });
+
+  test('sitemap.xml перечисляет все страницы сборки, robots.txt ссылается на него', () => {
+    const listed = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)</g)].map(([, url]) => url);
+    const built = files
+      .filter((file) => file.endsWith('index.html'))
+      .map((file) => `https://neofarb.by/${file.replace(/index\.html$/, '')}`);
+    assert.deepEqual([...listed].sort(), [...built].sort());
+    const robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
+    assert.match(robots, /^Sitemap: https:\/\/neofarb\.by\/sitemap\.xml$/m);
+    assert.doesNotMatch(robots, /Disallow/);
+  });
+
+  test('JSON-LD: верный JSON, нужные типы, без цен и рейтингов', () => {
+    const schemas = (html) =>
+      [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map(([, json]) => JSON.parse(json));
+    assert.deepEqual(schemas(page('/')).map((item) => item['@type']), ['Organization']);
+    for (const { url } of products) {
+      const found = schemas(page(url));
+      assert.deepEqual(found.map((item) => item['@type']).sort(), ['BreadcrumbList', 'Product'], url);
+      const { itemListElement } = found.find((item) => item['@type'] === 'BreadcrumbList');
+      assert.equal(itemListElement.at(-1).item, `https://neofarb.by${url}`);
+    }
+    for (const file of files.filter((name) => name.endsWith('.html'))) {
+      const html = readFileSync(join(dist, file), 'utf8');
+      assert.doesNotMatch(JSON.stringify(schemas(html)), /offers|price|aggregateRating|review/i, file);
+    }
   });
 
   test('внутренние ссылки и якоря не битые', () => {
@@ -156,7 +194,11 @@ describe('страницы с данными', () => {
           [/^systems: .*$/m, 'systems: [{ title: "Тестовая система", layers: ["Слой 1"] }]'],
           [/^limitations: .*$/m, 'limitations: ["Тестовое ограничение"]'],
         ),
-        'src/content/products/indopur.yaml': edit('src/content/products/indopur.yaml', [/^videos: .*$/m, 'videos: [product]']),
+        'src/content/products/indopur.yaml': edit(
+          'src/content/products/indopur.yaml',
+          [/^videos: .*$/m, 'videos: [product]'],
+          [/^summary: .*$/m, 'summary: "Тест </script><b>разметки</b>"'],
+        ),
         'src/content/pages/home.yaml': edit(
           'src/content/pages/home.yaml',
           [/^images: .*$/m, 'images: [{ file: "./t.png", alt: "Тестовый постер" }]'],
@@ -247,6 +289,16 @@ describe('страницы с данными', () => {
     assert.ok(main('/catalog/emali/indopur/').includes('Ролик продукта'));
     assert.ok(!main('/catalog/emali/indopur-hs/').includes('Ролик продукта'));
     assert.ok(!main('/').includes('Ролик продукта'));
+  });
+
+  test('текст из данных не ломает HTML и JSON-LD', () => {
+    const html = readFileSync(join(dist, 'catalog/emali/indopur/index.html'), 'utf8');
+    // В атрибутах в кавычках знак < безопасен, поэтому смотрим содержимое страницы.
+    assert.doesNotMatch(main('/catalog/emali/indopur/'), /<b>разметки/);
+    const product = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)]
+      .map(([, json]) => JSON.parse(json))
+      .find((item) => item['@type'] === 'Product');
+    assert.equal(product.description, 'Тест </script><b>разметки</b>');
   });
 
   test('чужое видео подписано, плеера до клика нет', () => {

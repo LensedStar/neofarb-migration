@@ -1,18 +1,24 @@
 ---
 import '@/styles/global.css';
 import { assertContentIntegrity } from '@/lib/content-integrity';
-import { Font } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { Font, getImage } from 'astro:assets';
 import { SITE_ENV } from 'astro:env/server';
 
 interface Props {
   title: string;
   description: string;
+  /** Картинка для Open Graph. */
+  image?: ImageMetadata;
+  /** Страница не для поиска, например 404: без canonical и с noindex даже в боевой сборке. */
+  noindex?: boolean;
 }
 
 await assertContentIntegrity();
 
-const { title, description } = Astro.props;
+const { title, description, image, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = image && (await getImage({ src: image, width: 1200, format: 'jpg' }));
 ---
 
 <!doctype html>
@@ -22,9 +28,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {(noindex || SITE_ENV !== 'production') && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {/* TODO: фавикон из логотипа. Пустой адрес, чтобы браузер не запрашивал /favicon.ico. */}
+    <link rel="icon" href="data:," />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Неофарб" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    {/* TODO: общая картинка для страниц без фото, когда будет логотип. */}
+    {ogImage && <meta property="og:image" content={new URL(ogImage.src, Astro.site)} />}
     <Font cssVariable="--font-plex" preload />
-    <link rel="canonical" href={canonical} />
-    {SITE_ENV !== 'production' && <meta name="robots" content="noindex, nofollow" />}
   </head>
   <body>
     <slot />

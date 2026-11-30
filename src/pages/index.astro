@@ -1,10 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import CaseCard from '@/components/CaseCard.astro';
 import CategoryCard from '@/components/CategoryCard.astro';
 import FactStrip from '@/components/FactStrip.astro';
 import Hero from '@/components/Hero.astro';
+import JsonLd from '@/components/JsonLd.astro';
 import LayerPlate from '@/components/LayerPlate.astro';
 import NeozrcComparison from '@/components/NeozrcComparison.astro';
 import PartnerSection from '@/components/PartnerSection.astro';
@@ -24,6 +25,19 @@ const homeVideos = await getVideos('home');
 const zincVideos = await getVideos('neozrc');
 const cases = await getCollection('cases');
 const heroImage = home.images[0];
+const contacts = (await getEntry('contacts', 'main'))?.data;
+const phone = contacts?.phones.find((item) => item.main)?.number;
+const email = contacts?.emails[0]?.address;
+const address = contacts?.office.address;
+const organization = {
+  '@type': 'Organization',
+  name: contacts?.legal.name,
+  url: new URL('/', Astro.site).href,
+  ...(phone && { telephone: phone }),
+  ...(email && { email }),
+  ...(address && { address: { '@type': 'PostalAddress', addressCountry: 'BY', streetAddress: address } }),
+  ...(contacts?.legal.unp && { taxID: contacts.legal.unp }),
+};
 
 const card = (id: CategoryId) => {
   const category = categories.find((item) => item.id === id);
@@ -40,7 +54,9 @@ const card = (id: CategoryId) => {
 <PageLayout
   title="«Неофарб» — промышленные покрытия NEOZRC и INDOCOAT"
   description="ЧП «Неофарб»: производим цинконаполненные составы NEOZRC, представляем завод ЭКОПОЛ (INDOCOAT). Каталог, характеристики, заявка на подбор системы окраски."
+  image={heroImage?.file}
 >
+  <JsonLd data={organization} />
   <Hero title={home.title} subtitle={home.subtitle} video={home.heroVideo || undefined}>
     <Fragment slot="actions">
       <a href="#request" class="btn btn-primary">Подобрать систему окраски</a>

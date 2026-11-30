@@ -1,5 +1,6 @@
 ---
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import DocumentList from '@/components/DocumentList.astro';
 import FactStrip from '@/components/FactStrip.astro';
 import NeozrcComparison from '@/components/NeozrcComparison.astro';
 import ProductCard from '@/components/ProductCard.astro';
@@ -7,11 +8,13 @@ import SideBlock from '@/components/SideBlock.astro';
 import VideoList from '@/components/VideoList.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { componentsLabel, getProducts, productUrl, tdsHref } from '@/lib/catalog';
+import { companyDocuments } from '@/lib/documents';
 import { getPage, getVideos } from '@/lib/pages';
 
 const page = await getPage('neozrc');
 const products = await getProducts('neozrc');
 const videos = await getVideos('neozrc');
+const documents = await companyDocuments('ЧП «Неофарб»');
 ---
 
 <PageLayout
@@ -85,6 +88,13 @@ const videos = await getVideos('neozrc');
               <li>{item}</li>
             ))}
           </ul>
+        </SideBlock>
+      )
+    }
+    {
+      documents.length > 0 && (
+        <SideBlock title="Документы">
+          <DocumentList documents={documents} />
         </SideBlock>
       )
     }

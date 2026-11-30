@@ -34,11 +34,12 @@ const { title, src, captions, credit } = Astro.props;
       const isFile = src.endsWith('.mp4') || src.endsWith('.webm');
       const player = document.createElement(isFile ? 'video' : 'iframe');
       player.src = src;
-      player.title = title;
+      player.setAttribute(isFile ? 'aria-label' : 'title', title);
       player.className = 'absolute inset-0 size-full';
       if (player instanceof HTMLVideoElement) {
         player.controls = true;
         player.autoplay = true;
+        player.playsInline = true;
         if (captions) {
           const track = document.createElement('track');
           Object.assign(track, { kind: 'captions', srclang: 'ru', label: 'Русские', src: captions, default: true });

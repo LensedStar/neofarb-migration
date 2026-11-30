@@ -2,15 +2,18 @@
 import { getEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import DocumentList from '@/components/DocumentList.astro';
 import PartnerSection from '@/components/PartnerSection.astro';
 import PhotoGrid from '@/components/PhotoGrid.astro';
 import SideBlock from '@/components/SideBlock.astro';
 import VideoList from '@/components/VideoList.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
+import { companyDocuments } from '@/lib/documents';
 import { getPage, getVideos } from '@/lib/pages';
 
 const page = await getPage('about');
 const videos = await getVideos('about');
+const documents = await companyDocuments('ЧП «Неофарб»');
 const warehouse = (await getEntry('contacts', 'main'))?.data.warehouse;
 const hasWarehouse = Boolean(page.warehouse.text || page.warehouse.images.length || warehouse?.address);
 const hasProduction = Boolean(page.production.text || page.production.images.length);
@@ -89,6 +92,13 @@ const hasProduction = Boolean(page.production.text || page.production.images.len
       videos.length > 0 && (
         <SideBlock title="Видео">
           <VideoList videos={videos} />
+        </SideBlock>
+      )
+    }
+    {
+      documents.length > 0 && (
+        <SideBlock title="Документы">
+          <DocumentList documents={documents} />
         </SideBlock>
       )
     }

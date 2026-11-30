@@ -20,6 +20,22 @@ const contacts = readFileSync(join(root, 'tests/fixtures/contacts.yaml'), 'utf8'
 const phone = (number, main) => `  - { department: "Тест", number: "${number}", main: ${main} }\n`;
 const withPhones = (...phones) => swap(contacts, 'phones: []', `phones:\n${phones.join('')}`);
 
+const png = readFileSync(join(root, 'tests/fixtures/pixel.png'));
+const videoCase = (src, captions) => ({
+  'src/content/videos/t.png': png,
+  'src/content/videos/test.yaml': `title: "Т"\nsrc: "${src}"\nposter: "./t.png"\ncaptions: "${captions}"\nowner: "ЧП «Неофарб»"\nplacement: [home]\nconsent: true\n`,
+  'public/videos/t.mp4': 'mp4',
+  'public/videos/t.vtt': 'WEBVTT',
+});
+const home = readFileSync(join(root, 'src/content/pages/home.yaml'), 'utf8');
+const heroCase = (bytes, poster) => ({
+  'src/content/pages/t.png': png,
+  'src/content/pages/home.yaml': home
+    .replace(/^images: .*$/m, poster ? 'images: [{ file: "./t.png", alt: "Т" }]' : 'images: []')
+    .replace(/^heroVideo: .*$/m, 'heroVideo: "/videos/hero.mp4"'),
+  'public/videos/hero.mp4': Buffer.alloc(bytes),
+});
+
 const valid = {
   'без правок': {},
   'с образцом продукта': { [PRODUCT]: product },
@@ -36,6 +52,9 @@ const valid = {
     'public/documents/tds.pdf': '%PDF',
   },
   'с одним главным телефоном': { [CONTACTS]: withPhones(phone('+375000000000', true), phone('+375000000001', false)) },
+  'с видео по https': videoCase('https://example.com/embed/1', ''),
+  'с видео и субтитрами': videoCase('/videos/t.mp4', '/videos/t.vtt'),
+  'с петлёй ровно 3 МБ': heroCase(3 * 1024 * 1024, true),
   'с УНП из 9 цифр': { [CONTACTS]: swap(contacts, 'unp: ""', 'unp: "000000000"') },
 };
 
@@ -82,9 +101,22 @@ const invalid = {
     {
       'src/content/videos/t.png': readFileSync(join(root, 'tests/fixtures/pixel.png')),
       'src/content/videos/test.yaml':
-        'title: "Т"\nsrc: "/t.mp4"\nposter: "./t.png"\ncaptions: ""\nowner: "ООО «ЭКОПОЛ»"\nplacement: [home]\nconsent: false\n',
+        'title: "Т"\nsrc: "/t.mp4"\nposter: "./t.png"\ncaptions: "/videos/t.vtt"\nowner: "ООО «ЭКОПОЛ»"\nplacement: [home]\nconsent: false\n'.replace('/t.mp4', '/videos/t.mp4'),
+      'public/videos/t.mp4': 'mp4',
+      'public/videos/t.vtt': 'WEBVTT',
     },
     /письменного согласия/,
+  ],
+  'видео без субтитров': [videoCase('/videos/t.mp4', ''), /должны быть субтитры/],
+  'нет файла видео': [videoCase('/videos/missing.mp4', ''), /Файла нет в public\/videos/],
+  'нет файла субтитров': [videoCase('/videos/t.mp4', '/videos/missing.vtt'), /captions/],
+  'видео с Google Drive': [videoCase('https://drive.google.com/file/d/x/preview', ''), /не Google Drive/],
+  'видео по http': [videoCase('http://example.com/embed', ''), /https-адрес/],
+  'петля тяжелее 3 МБ': [heroCase(3 * 1024 * 1024 + 1, true), /не тяжелее 3 МБ/],
+  'петля без постера': [heroCase(10, false), /должен быть постер/],
+  'битая ссылка на видео продукта': [
+    { [PRODUCT]: swap(product, 'videos: []', 'videos: [missing]') },
+    /несуществующий ролик «missing»/,
   ],
   'удалена страница': [{ 'src/content/pages/about.yaml': null }, /нет файла about\.yaml/],
   'неизвестное поле страницы': [

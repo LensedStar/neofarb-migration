@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
@@ -47,6 +47,24 @@ const pdf = z
   .regex(/^[a-z0-9][a-z0-9._-]*\.pdf$/, 'Имя PDF — латиница в нижнем регистре, без пути')
   .refine((name) => readdirSync('public/documents').includes(name), 'Файла нет в public/documents/');
 
+// Видео на своём домене: /videos/имя.mp4. Сверка с листингом — как у PDF.
+const inVideos = (path: string) => readdirSync('public/videos').includes(path.slice('/videos/'.length));
+const isVideoFile = (path: string) => /^\/videos\/[a-z0-9][a-z0-9._-]*\.(?:mp4|webm)$/.test(path);
+const isEmbed = (value: string) => {
+  const url = URL.parse(value);
+  return url?.protocol === 'https:' && !/(^|\.)(drive|docs)\.google\.com$/.test(url.hostname);
+};
+const videoFile = z
+  .string()
+  .refine(isVideoFile, 'Путь к видео — /videos/имя.mp4 или .webm, латиница в нижнем регистре')
+  .refine((path) => !isVideoFile(path) || inVideos(path), 'Файла нет в public/videos/');
+const captions = z
+  .string()
+  .regex(/^\/videos\/[a-z0-9][a-z0-9._-]*\.vtt$/, 'Субтитры — /videos/имя.vtt')
+  .refine(inVideos, 'Файла нет в public/videos/');
+
+const MAX_LOOP_BYTES = 3 * 1024 * 1024;
+
 const photos = (image: SchemaContext['image']) => z.array(z.strictObject({ file: image(), alt: required }));
 
 // Чужие материалы, кейсы и люди — только с письменного согласия.
@@ -79,7 +97,7 @@ const products = defineCollection({
         packaging: z.array(required),
         storage: text,
         images: photos(image),
-        videos: z.array(z.strictObject({ title: required, src: required, poster: image(), captions: text })),
+        videos: z.array(reference('videos')),
         documents: z.array(
           z.strictObject({ type: z.enum(['TDS', 'SDS', 'certificate']), file: pdf, version: text, date }),
         ),
@@ -153,15 +171,28 @@ const pages = defineCollection({
   loader: yaml('pages'),
   schema: ({ image }) =>
     z.discriminatedUnion('page', [
-      z.strictObject({
-        page: z.literal('home'),
-        title: required,
-        subtitle: required,
-        images: photos(image),
-        facts,
-        industries: z.array(z.strictObject({ name: required, images: photos(image) })),
-        steps: z.array(z.strictObject({ title: required, text })),
-      }),
+      z
+        .strictObject({
+          page: z.literal('home'),
+          title: required,
+          subtitle: required,
+          // Фото первого экрана; если есть петля — её постер.
+          images: photos(image),
+          heroVideo: z.union([
+            z.literal(''),
+            videoFile.refine(
+              (path) => !isVideoFile(path) || !inVideos(path) || statSync(`public${path}`).size <= MAX_LOOP_BYTES,
+              'Петля не тяжелее 3 МБ',
+            ),
+          ]),
+          facts,
+          industries: z.array(z.strictObject({ name: required, images: photos(image) })),
+          steps: z.array(z.strictObject({ title: required, text })),
+        })
+        .refine((page) => !page.heroVideo || page.images.length > 0, {
+          path: ['images'],
+          error: 'У петли должен быть постер: добавьте фото в images',
+        }),
       z.strictObject({
         page: z.literal('neozrc'),
         intro: required,
@@ -185,15 +216,25 @@ const pages = defineCollection({
 const videos = defineCollection({
   loader: yaml('videos'),
   schema: ({ image }) =>
-    z.strictObject({
-      title: required,
-      src: required,
-      poster: image(),
-      captions: text,
-      owner: z.enum(['ЧП «Неофарб»', 'ООО «ЭКОПОЛ»']),
-      placement: z.array(z.enum(['home', 'about', 'neozrc', 'partner'])).min(1),
-      consent,
-    }),
+    z
+      .strictObject({
+        title: required,
+        // Файл на своём домене или https-адрес встраиваемого плеера.
+        src: z
+          .string()
+          .refine((value) => isVideoFile(value) || isEmbed(value), 'Видео — /videos/имя.mp4 или https-адрес плеера, не Google Drive')
+          .refine((value) => !isVideoFile(value) || inVideos(value), 'Файла нет в public/videos/'),
+        poster: image(),
+        captions: z.union([z.literal(''), captions]),
+        owner: z.enum(['ЧП «Неофарб»', 'ООО «ЭКОПОЛ»']),
+        // Пусто, если ролик показан только на страницах продуктов (поле videos).
+        placement: z.array(z.enum(['home', 'about', 'neozrc', 'partner'])),
+        consent,
+      })
+      .refine((video) => !isVideoFile(video.src) || video.captions, {
+        path: ['captions'],
+        error: 'У ролика на своём домене должны быть субтитры .vtt',
+      }),
 });
 
 const cases = defineCollection({

@@ -2,9 +2,11 @@
 interface Props {
   title: string;
   subtitle: string;
+  /** Петля без звука, например /videos/hero.mp4. Слот media — её постер. */
+  video?: string;
 }
 
-const { title, subtitle } = Astro.props;
+const { title, subtitle, video } = Astro.props;
 const media = await Astro.slots.render('media');
 const hasMedia = Boolean(media?.trim());
 ---
@@ -12,7 +14,7 @@ const hasMedia = Boolean(media?.trim());
 <section
   class:list={[
     'on-dark bg-graphite text-white',
-    hasMedia && 'with-media xl:grid xl:min-h-[38rem] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
+    hasMedia && 'xl:grid xl:min-h-[38rem] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
   ]}
 >
   <div
@@ -27,7 +29,18 @@ const hasMedia = Boolean(media?.trim());
       <slot name="actions" />
     </div>
   </div>
-  {hasMedia && <div class="relative min-h-64 md:min-h-96" set:html={media} />}
+  {
+    hasMedia && (
+      <div class="relative min-h-64 md:min-h-96" data-hero-video={video}>
+        <Fragment set:html={media} />
+        {video && (
+          <button type="button" hidden class="btn absolute right-4 bottom-4 bg-graphite text-white" data-hero-toggle>
+            Остановить видео
+          </button>
+        )}
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -38,3 +51,51 @@ const hasMedia = Boolean(media?.trim());
     }
   }
 </style>
+
+<script>
+  // Петля грузится после всей страницы и не грузится, если посетитель просит меньше движения или экономит трафик.
+  const box = document.querySelector<HTMLElement>('[data-hero-video]');
+  const toggle = box?.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+  const src = box?.dataset.heroVideo;
+
+  if (box && toggle && src) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    let video: HTMLVideoElement | undefined;
+
+    const stop = () => {
+      video?.remove();
+      video = undefined;
+      toggle.hidden = true;
+    };
+
+    const start = () => {
+      if (video || reduced.matches || connection?.saveData) return;
+      const element = document.createElement('video');
+      element.muted = true;
+      element.loop = true;
+      element.playsInline = true;
+      element.src = src;
+      // На 1 px меньше постера: иначе из-за округления элементом LCP становится видео, а оно грузится поздно.
+      element.className = 'absolute inset-x-0 top-px h-[calc(100%-1px)] w-full object-cover';
+      element.setAttribute('aria-hidden', 'true');
+      element.addEventListener('play', () => {
+        toggle.textContent = 'Остановить видео';
+        toggle.hidden = false;
+      });
+      element.addEventListener('pause', () => (toggle.textContent = 'Включить видео'));
+      toggle.before(element);
+      video = element;
+      // Автозапуск запрещён или файл не открылся — остаётся постер.
+      element.play().catch(() => video === element && stop());
+    };
+
+    toggle.addEventListener('click', () => {
+      if (video?.paused) void video.play();
+      else video?.pause();
+    });
+    reduced.addEventListener('change', () => (reduced.matches ? stop() : start()));
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start, { once: true });
+  }
+</script>

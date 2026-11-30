@@ -41,20 +41,21 @@ const card = (id: CategoryId) => {
   title="«Неофарб» — промышленные покрытия NEOZRC и INDOCOAT"
   description="ЧП «Неофарб»: производим цинконаполненные составы NEOZRC, представляем завод ЭКОПОЛ (INDOCOAT). Каталог, характеристики, заявка на подбор системы окраски."
 >
-  <Hero title={home.title} subtitle={home.subtitle}>
+  <Hero title={home.title} subtitle={home.subtitle} video={home.heroVideo || undefined}>
     <Fragment slot="actions">
       <a href="#request" class="btn btn-primary">Подобрать систему окраски</a>
       <a href="/catalog/" class="btn btn-outline">Каталог</a>
     </Fragment>
     {
+      // sizes с запасом по высоте: кадр 16:9 или 16:10 заполняет блок 38, 24 и 16 rem.
       heroImage && (
         <Picture
           slot="media"
           src={heroImage.file}
           alt={heroImage.alt}
           formats={['avif', 'webp']}
-          widths={[400, 800, 1200]}
-          sizes="(width >= 80rem) 42vw, 100vw"
+          widths={[480, 800, 1200, 1600]}
+          sizes="(width >= 80rem) max(42vw, 61rem), (width >= 48rem) max(100vw, 39rem), max(100vw, 26rem)"
           loading="eager"
           fetchpriority="high"
           class="absolute inset-0 size-full object-cover"

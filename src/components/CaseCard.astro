@@ -8,10 +8,12 @@ interface Props {
 }
 
 const { title, client, task, system } = Astro.props;
+const media = await Astro.slots.render('media');
+const hasMedia = Boolean(media?.trim());
 ---
 
-<article class="grid border border-line bg-white md:grid-cols-2">
-  <div class="relative min-h-56 bg-surface"><slot name="media" /></div>
+<article class:list={['grid border border-line bg-white', hasMedia && 'md:grid-cols-2']}>
+  {hasMedia && <div class="relative min-h-56 bg-surface" set:html={media} />}
   <div class="p-5 md:p-8">
     <h3>{title}</h3>
     <p class="mt-1 text-steel">{client}</p>

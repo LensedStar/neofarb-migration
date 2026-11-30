@@ -14,6 +14,7 @@ const products = readdirSync(join(root, 'src/content/products')).map((file) => {
   return { slug, category, url, driveId: value('sourceDriveId') };
 });
 
+const mb = (count) => Buffer.alloc(count * 1024 * 1024);
 const headings = (html) => [...html.matchAll(/<h([12])[^>]*>([^<]*)</g)].map((match) => match[2].trim());
 
 describe('боевая сборка', () => {
@@ -137,7 +138,7 @@ describe('страницы с данными', () => {
     }, readFileSync(join(root, path), 'utf8'));
   const specs = (value) => `specs: [{ name: "Тестовый показатель", value: "${value}", unit: "ед.", standard: "" }]`;
   const video = (placement) =>
-    `title: "Тестовый ролик ${placement}"\nsrc: "/videos/test.mp4"\nposter: "./t.png"\ncaptions: ""\nowner: "ООО «ЭКОПОЛ»"\nplacement: [${placement}]\nconsent: true\n`;
+    `title: "Тестовый ролик ${placement}"\nsrc: "/videos/test.mp4"\nposter: "./t.png"\ncaptions: "/videos/test.vtt"\nowner: "ООО «ЭКОПОЛ»"\nplacement: [${placement}]\nconsent: true\n`;
 
   before(async () => {
     sandbox.clean();
@@ -155,6 +156,13 @@ describe('страницы с данными', () => {
           [/^systems: .*$/m, 'systems: [{ title: "Тестовая система", layers: ["Слой 1"] }]'],
           [/^limitations: .*$/m, 'limitations: ["Тестовое ограничение"]'],
         ),
+        'src/content/products/indopur.yaml': edit('src/content/products/indopur.yaml', [/^videos: .*$/m, 'videos: [product]']),
+        'src/content/pages/home.yaml': edit(
+          'src/content/pages/home.yaml',
+          [/^images: .*$/m, 'images: [{ file: "./t.png", alt: "Тестовый постер" }]'],
+          [/^heroVideo: .*$/m, 'heroVideo: "/videos/hero.mp4"'],
+        ),
+        'src/content/pages/t.png': png,
         'src/content/pages/about.yaml': edit('src/content/pages/about.yaml', [
           /^team: .*$/m,
           'team: [{ name: "Тест", role: "Роль", images: [], consent: true }]',
@@ -162,15 +170,22 @@ describe('страницы с данными', () => {
         'src/content/cases/test.yaml':
           'title: "Тестовый объект"\nclient: "Тест"\ntask: "Тест"\nsystem: "Тест"\nimages: []\nconsent: true\n',
         'src/content/videos/t.png': png,
+        'src/content/videos/product.yaml': video('').replace('Тестовый ролик ', 'Ролик продукта'),
         'src/content/videos/home.yaml': video('home'),
         'src/content/videos/partner.yaml': video('partner'),
         'src/content/videos/neozrc.yaml': video('neozrc'),
         'src/content/videos/about.yaml': video('about'),
         'src/content/documents/iso.yaml':
           'type: certificate\ntitle: "Тестовый сертификат"\nissuedTo: "ООО «ЭКОПОЛ»"\nfile: "iso.pdf"\nversion: ""\ndate: ""\n',
+        'src/content/documents/tu.yaml':
+          'type: specification\ntitle: "Тестовые ТУ"\nissuedTo: "ЧП «Неофарб»"\nfile: "tu.pdf"\nversion: ""\ndate: ""\n',
         'src/content/legal/privacy.md': '---\ndate: "2000-01-31"\n---\n\n## Тестовый раздел\n\nТекст.\n',
         'public/documents/test.pdf': '%PDF',
         'public/documents/iso.pdf': '%PDF',
+        'public/documents/tu.pdf': '%PDF',
+        'public/videos/test.mp4': 'mp4',
+        'public/videos/test.vtt': 'WEBVTT',
+        'public/videos/hero.mp4': mb(3),
       },
       { SITE_ENV: 'production' },
     );
@@ -194,6 +209,7 @@ describe('страницы с данными', () => {
       'Примеры систем',
       'Видео',
       'Ограничения применения',
+      'Документы',
       'Запросить КП',
     ]);
   });
@@ -206,6 +222,7 @@ describe('страницы с данными', () => {
       'Склад',
       'Команда',
       'Видео',
+      'Документы',
       'Партнёр: завод ЭКОПОЛ',
       'Запросить КП',
     ]);
@@ -213,9 +230,29 @@ describe('страницы с данными', () => {
 
   test('документы: список с размером, датой и владельцем', () => {
     const html = main('/documents/');
-    for (const text of ['NEOZRC ES: Техническое описание (TDS)', '31.01.2000', '1 КБ', 'Выдан: ООО «ЭКОПОЛ»', '2 документа']) {
+    for (const text of ['NEOZRC ES: Техническое описание (TDS)', '31.01.2000', '1 КБ', 'Выдан: ООО «ЭКОПОЛ»', '3 документа']) {
       assert.ok(html.includes(text), text);
     }
+  });
+
+  test('петля: постер, адрес файла и кнопка паузы, в HTML самого видео нет', () => {
+    const html = main('/');
+    assert.ok(html.includes('data-hero-video="/videos/hero.mp4"'));
+    assert.ok(html.includes('alt="Тестовый постер"'));
+    assert.ok(html.includes('Остановить видео'));
+    assert.doesNotMatch(html, /<video/);
+  });
+
+  test('видео продукта выводится на его странице и не выводится на других', () => {
+    assert.ok(main('/catalog/emali/indopur/').includes('Ролик продукта'));
+    assert.ok(!main('/catalog/emali/indopur-hs/').includes('Ролик продукта'));
+    assert.ok(!main('/').includes('Ролик продукта'));
+  });
+
+  test('чужое видео подписано, плеера до клика нет', () => {
+    const html = main('/about/');
+    assert.ok(html.includes('Видео: ООО «ЭКОПОЛ»'));
+    assert.doesNotMatch(html, /<(video|iframe)/);
   });
 
   test('политика выводит текст юриста', () => {

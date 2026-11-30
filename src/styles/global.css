@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Токены из раздела «Дизайн-направление» PRD. Менять цвета только здесь. */
+/* Основа — токены PRD, краски категорий добавлены в редизайне. Менять цвета только здесь. */
 @theme {
   --color-*: initial;
   --color-graphite: #1c2329;
@@ -8,10 +8,23 @@
   --color-surface: #f3f4f5;
   --color-white: #ffffff;
   --color-accent: #c2470f;
-  /* Производные: наведение на кнопку, линии, цинк на схеме слоёв. */
+  /* Производные: наведение на кнопку и линии. */
   --color-accent-dark: #9c380b;
   --color-line: #d3d8dc;
+
+  /* Краски категорий и общий сигнальный цвет. */
+  --color-oxide: #8f2f1b;
+  --color-pine: #1f5a46;
+  --color-blue: #1d4e9e;
+  --color-plum: #5a3a75;
   --color-zinc: #c3cad0;
+  --color-yellow: #f6b60d;
+  --color-oxide-tint: #f8e6e0;
+  --color-pine-tint: #e0f0e8;
+  --color-blue-tint: #e1ebf9;
+  --color-plum-tint: #efe7f5;
+  --color-zinc-tint: #e9edf0;
+  --color-yellow-tint: #fff3d1;
 
   --breakpoint-*: initial;
   --breakpoint-md: 48rem;
@@ -26,10 +39,12 @@
   --text-lead--line-height: 1.5;
   --text-h3: 1.375rem;
   --text-h3--line-height: 1.25;
-  --text-h2: clamp(1.75rem, 1.35rem + 1.7vw, 2.625rem);
-  --text-h2--line-height: 1.1;
-  --text-h1: clamp(2.25rem, 1.4rem + 3.7vw, 4.25rem);
-  --text-h1--line-height: 1.02;
+  --text-h2: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  --text-h2--line-height: 1.04;
+  --text-h1: clamp(2.375rem, 1.1rem + 5vw, 5.25rem);
+  --text-h1--line-height: 0.98;
+  --text-mega: clamp(3rem, 1.6rem + 6vw, 7rem);
+  --text-mega--line-height: 0.9;
 
   --radius-*: initial;
   --shadow-*: initial;
@@ -50,8 +65,8 @@
   h1,
   h2,
   h3 {
-    font-stretch: 85%;
-    font-weight: 600;
+    font-stretch: 80%;
+    font-weight: 700;
     text-wrap: balance;
   }
 
@@ -75,6 +90,63 @@
   :focus-visible {
     outline: 3px solid var(--color-accent);
     outline-offset: 2px;
+  }
+
+  /* Краска задаётся атрибутом, утилиты paint* берут её отсюда. */
+  :root {
+    --paint: var(--color-accent);
+    --on-paint: var(--color-white);
+    --paint-tint: var(--color-surface);
+    --paint-ink: var(--color-accent);
+  }
+
+  [data-paint='oxide'] {
+    --paint: var(--color-oxide);
+    --on-paint: var(--color-white);
+    --paint-tint: var(--color-oxide-tint);
+    --paint-ink: var(--color-oxide);
+  }
+
+  [data-paint='pine'] {
+    --paint: var(--color-pine);
+    --on-paint: var(--color-white);
+    --paint-tint: var(--color-pine-tint);
+    --paint-ink: var(--color-pine);
+  }
+
+  [data-paint='blue'] {
+    --paint: var(--color-blue);
+    --on-paint: var(--color-white);
+    --paint-tint: var(--color-blue-tint);
+    --paint-ink: var(--color-blue);
+  }
+
+  [data-paint='plum'] {
+    --paint: var(--color-plum);
+    --on-paint: var(--color-white);
+    --paint-tint: var(--color-plum-tint);
+    --paint-ink: var(--color-plum);
+  }
+
+  [data-paint='zinc'] {
+    --paint: var(--color-zinc);
+    --on-paint: var(--color-graphite);
+    --paint-tint: var(--color-zinc-tint);
+    --paint-ink: var(--color-steel);
+  }
+
+  [data-paint='yellow'] {
+    --paint: var(--color-yellow);
+    --on-paint: var(--color-graphite);
+    --paint-tint: var(--color-yellow-tint);
+    --paint-ink: var(--color-graphite);
+  }
+
+  [data-paint='graphite'] {
+    --paint: var(--color-graphite);
+    --on-paint: var(--color-white);
+    --paint-tint: var(--color-surface);
+    --paint-ink: var(--color-graphite);
   }
 
   .on-dark :focus-visible {
@@ -123,6 +195,24 @@
   }
 }
 
+@utility btn-dark {
+  background: var(--color-graphite);
+  color: var(--color-white);
+
+  &:hover {
+    background: var(--color-steel);
+  }
+}
+
+@utility btn-light {
+  background: var(--color-white);
+  color: var(--color-graphite);
+
+  &:hover {
+    background: var(--color-yellow);
+  }
+}
+
 @utility btn-outline {
   border-color: currentColor;
 
@@ -140,4 +230,59 @@
   &:hover {
     text-decoration-thickness: 2px;
   }
+}
+
+@utility paint {
+  background-color: var(--paint);
+  color: var(--on-paint);
+
+  & :focus-visible,
+  &:focus-visible {
+    outline-color: var(--on-paint);
+  }
+}
+
+@utility paint-tint {
+  background-color: var(--paint-tint);
+}
+
+@utility paint-ink {
+  color: var(--paint-ink);
+}
+
+@utility paint-line {
+  border-color: var(--paint);
+}
+
+/* Шашечная карта: так в лаборатории проверяют укрывистость. Левая часть «закрашена». */
+@utility hiding {
+  height: 1.5rem;
+  background:
+    linear-gradient(90deg, var(--paint) var(--cover, 62%), transparent 0),
+    conic-gradient(
+        var(--color-graphite) 25%,
+        var(--color-white) 0 50%,
+        var(--color-graphite) 0 75%,
+        var(--color-white) 0
+      )
+      0 0 / 1.5rem 1.5rem;
+}
+
+/* Полоса всех красок: под шапкой и над подвалом. */
+@utility colorbar {
+  height: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--color-yellow) 0 20%,
+    var(--color-oxide) 0 40%,
+    var(--color-pine) 0 60%,
+    var(--color-blue) 0 80%,
+    var(--color-plum) 0
+  );
+}
+
+/* Металл в разрезе: штриховка 45°, как на чертежах. */
+@utility metal {
+  border: 1px solid var(--color-steel);
+  background: repeating-linear-gradient(-45deg, var(--color-white) 0 7px, var(--color-steel) 7px 8px);
 }

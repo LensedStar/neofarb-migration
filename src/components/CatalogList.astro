@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
-import { catalogItem, componentsLabel, productUrl, tdsHref, type Product } from '@/lib/catalog';
+import { catalogItem, componentsLabel, getCategories, productUrl, tdsHref, type Product } from '@/lib/catalog';
+import { categoryPaint } from '@/lib/paint';
 import type { FilterGroup } from '@/lib/types';
 import { PRODUCT_PHOTOS, SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 import FilterLayout from './FilterLayout.astro';
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const { products, groups } = Astro.props;
+const names = new Map((await getCategories()).map((item) => [item.id, item.data.name]));
 ---
 
 <FilterLayout
@@ -31,6 +33,8 @@ const { products, groups } = Astro.props;
             summary={product.data.summary}
             href={productUrl(product)}
             tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
+            paint={categoryPaint(product.data.category)}
+            category={names.get(product.data.category)}
             tdsHref={tdsHref(product)}
           >
             {!product.data.images[0] && SHOW_PLACEHOLDERS && <PhotoPlaceholder slot="media" label={PRODUCT_PHOTOS[0]} />}

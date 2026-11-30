@@ -1,8 +1,8 @@
 ---
 import { getEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
-import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import DocumentList from '@/components/DocumentList.astro';
+import PageHeader from '@/components/PageHeader.astro';
 import PartnerSection from '@/components/PartnerSection.astro';
 import PhotoGrid from '@/components/PhotoGrid.astro';
 import SideBlock from '@/components/SideBlock.astro';
@@ -10,6 +10,7 @@ import VideoList from '@/components/VideoList.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { companyDocuments } from '@/lib/documents';
 import { getPage, getVideos } from '@/lib/pages';
+import type { Paint } from '@/lib/paint';
 import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 
 const page = await getPage('about');
@@ -17,6 +18,7 @@ const videos = await getVideos('about');
 const documents = await companyDocuments('ЧП «Неофарб»');
 const warehouse = (await getEntry('contacts', 'main'))?.data.warehouse;
 const hasWarehouse = Boolean(page.warehouse.text || page.warehouse.images.length || warehouse?.address);
+const yearPaints: Paint[] = ['yellow', 'oxide', 'blue', 'plum'];
 const hasProduction = Boolean(page.production.text || page.production.images.length);
 ---
 
@@ -24,23 +26,20 @@ const hasProduction = Boolean(page.production.text || page.production.images.len
   title="О компании «Неофарб»"
   description="ЧП «Неофарб»: история, своё производство цинконаполненных составов NEOZRC, склад и партнёр — завод ЭКОПОЛ."
 >
-  <div class="bg-surface">
-    <div class="wrap pt-4 pb-12">
-      <Breadcrumbs items={[{ label: 'Главная', href: '/' }]} current="О компании" />
-      <h1 class="mt-4">О компании</h1>
-      <p class="mt-4 max-w-[60ch] text-lead">{page.intro}</p>
-    </div>
-  </div>
+  <PageHeader title="О компании" lead={page.intro} paint="pine" items={[{ label: 'Главная', href: '/' }]} current="О компании" />
 
-  <div class="wrap">
+  <div class="wrap" data-paint="pine">
     {
       page.history.length > 0 && (
         <SideBlock title="История">
-          <ol class="space-y-6">
-            {page.history.map((item) => (
-              <li class="grid gap-x-8 md:grid-cols-[6rem_minmax(0,1fr)]">
-                <span class="text-h3 font-semibold [font-stretch:85%]">{item.year}</span>
-                <span class="max-w-[60ch]">{item.text}</span>
+          <ol class="grid md:grid-cols-2">
+            {page.history.map((item, index) => (
+              <li
+                class:list={['paint flex min-h-56 flex-col justify-between gap-6 p-6', index % 2 === 1 && 'md:mt-16']}
+                data-paint={yearPaints[index % yearPaints.length]}
+              >
+                <span class="text-mega font-bold [font-stretch:75%]">{item.year}</span>
+                <span class="text-lead font-medium">{item.text}</span>
               </li>
             ))}
           </ol>
@@ -49,10 +48,10 @@ const hasProduction = Boolean(page.production.text || page.production.images.len
     }
     {
       hasProduction && (
-        <SideBlock title="Своё производство">
+        <SideBlock title="Своё производство" tint>
           {page.production.text && <p class="max-w-[70ch]">{page.production.text}</p>}
           <PhotoGrid images={page.production.images} wanted={['Линия NEOZRC', 'Лаборатория']} />
-          <a href="/neozrc/" class="btn btn-outline mt-6">Составы NEOZRC</a>
+          <a href="/neozrc/" class="btn btn-dark mt-6">Составы NEOZRC</a>
         </SideBlock>
       )
     }

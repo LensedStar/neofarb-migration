@@ -1,0 +1,24 @@
+---
+// Короткие показатели TDS крупно. Полная таблица — ниже на странице.
+interface Props {
+  specs: { name: string; value: string; unit: string }[];
+}
+
+const tiles = Astro.props.specs
+  .map((spec) => ({ name: spec.name, value: [spec.value, spec.unit].filter(Boolean).join(' ') }))
+  .filter((tile) => tile.name.length <= 36 && tile.value.length <= 16 && tile.value !== '0')
+  .slice(0, 4);
+---
+
+{
+  tiles.length >= 2 && (
+    <dl class="grid grid-cols-2 gap-px bg-line md:grid-cols-4 xl:grid-cols-2">
+      {tiles.map((tile) => (
+        <div class="paint-tint flex flex-col justify-between gap-3 p-4 md:p-5">
+          <dt class="leading-snug">{tile.name}</dt>
+          <dd class="text-h3 font-bold [font-stretch:78%] [overflow-wrap:anywhere] md:text-[1.875rem] md:leading-none">{tile.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}

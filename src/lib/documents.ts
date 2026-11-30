@@ -1,6 +1,7 @@
 import { statSync } from 'node:fs';
 import { getCollection } from 'astro:content';
 import { getProducts, type Product } from './catalog';
+import { categoryPaint } from './paint';
 import type { DocumentItem, FilterGroup } from './types';
 
 const titles = {
@@ -17,6 +18,7 @@ const size = (file: string) => statSync(`public/documents/${file}`).size;
 export function productDocuments(product: Product): DocumentItem[] {
   return product.data.documents.map((document) => ({
     title: titles[document.type],
+    paint: categoryPaint(product.data.category),
     href: href(document.file),
     bytes: size(document.file),
     version: document.version,

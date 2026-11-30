@@ -9,15 +9,17 @@ interface Props {
   /** Какие фото нужны. Заглушки показываем, пока нет ни одного настоящего. */
   wanted?: string[];
   columns?: 1 | 2;
+  /** Без отступа сверху. */
+  flush?: boolean;
 }
 
-const { images, wanted = [], columns = 2 } = Astro.props;
+const { images, wanted = [], columns = 2, flush = false } = Astro.props;
 const missing = SHOW_PLACEHOLDERS && images.length === 0 ? wanted : [];
 ---
 
 {
   images.length + missing.length > 0 && (
-    <div class:list={['mt-4 grid gap-6', columns === 2 && 'md:grid-cols-2']}>
+    <div class:list={['grid gap-6', !flush && 'mt-6', columns === 2 && 'md:grid-cols-2']}>
       {images.map((image) => (
         <Picture
           src={image.file}

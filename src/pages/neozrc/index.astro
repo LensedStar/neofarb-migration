@@ -1,12 +1,13 @@
 ---
 import { Picture } from 'astro:assets';
-import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import DocumentList from '@/components/DocumentList.astro';
 import FactStrip from '@/components/FactStrip.astro';
 import NeozrcComparison from '@/components/NeozrcComparison.astro';
+import PageHeader from '@/components/PageHeader.astro';
 import PhotoPlaceholder from '@/components/PhotoPlaceholder.astro';
 import ProductCard from '@/components/ProductCard.astro';
 import SideBlock from '@/components/SideBlock.astro';
+import SystemStack from '@/components/SystemStack.astro';
 import VideoList from '@/components/VideoList.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { componentsLabel, getProducts, productUrl, tdsHref } from '@/lib/catalog';
@@ -24,17 +25,18 @@ const documents = await companyDocuments('ЧП «Неофарб»');
   title="NEOZRC: цинконаполненные составы — «Неофарб»"
   description="Составы NEOZRC AC, ES и Shine AC производства ЧП «Неофарб»: назначение, сравнение, документы и заявка."
 >
-  <div class="bg-surface">
-    <div class="wrap pt-4 pb-12">
-      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog/' }]} current="NEOZRC" />
-      <h1 class="mt-4">NEOZRC</h1>
-      <p class="mt-4 max-w-[70ch] text-lead">{page.intro}</p>
-      <a href="#request" class="btn btn-primary mt-8">Запросить КП</a>
-    </div>
-  </div>
+  <PageHeader
+    title="NEOZRC"
+    lead={page.intro}
+    paint="zinc"
+    items={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog/' }]}
+    current="NEOZRC"
+  >
+    <a href="#request" class="btn btn-dark mt-8">Запросить КП</a>
+  </PageHeader>
   <FactStrip facts={page.facts} label="Показатели составов" />
 
-  <div class="wrap">
+  <div class="wrap" data-paint="zinc">
     {
       page.coldGalvanizing && (
         <SideBlock title="Что такое холодное цинкование">
@@ -51,6 +53,8 @@ const documents = await companyDocuments('ЧП «Неофарб»');
               summary={product.data.summary}
               href={productUrl(product)}
               tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
+              paint="zinc"
+              category="NEOZRC"
               tdsHref={tdsHref(product)}
             >
               {!product.data.images[0] && SHOW_PLACEHOLDERS && <PhotoPlaceholder slot="media" label={PRODUCT_PHOTOS[0]} />}
@@ -73,17 +77,11 @@ const documents = await companyDocuments('ЧП «Неофарб»');
     </SideBlock>
     {
       page.systems.length > 0 && (
-        <SideBlock title="Примеры систем">
-          <div class="grid gap-6 md:grid-cols-2">
+        <SideBlock title="Примеры систем" tint>
+          <p class="mb-8 max-w-[60ch]">Разрезы: снизу металл, выше слои в порядке нанесения. Цвета и высота слоёв условные.</p>
+          <div class="grid gap-x-6 gap-y-10 md:grid-cols-2">
             {page.systems.map((system) => (
-              <div>
-                <h3 class="mb-2">{system.title}</h3>
-                <ol class="list-decimal space-y-1 pl-5">
-                  {system.layers.map((layer) => (
-                    <li>{layer}</li>
-                  ))}
-                </ol>
-              </div>
+              <SystemStack title={system.title} layers={system.layers} />
             ))}
           </div>
         </SideBlock>
@@ -99,9 +97,9 @@ const documents = await companyDocuments('ЧП «Неофарб»');
     {
       page.limitations.length > 0 && (
         <SideBlock title="Ограничения применения">
-          <ul class="list-disc space-y-1 pl-5">
+          <ul class="grid gap-4 md:grid-cols-2" data-paint="oxide">
             {page.limitations.map((item) => (
-              <li>{item}</li>
+              <li class="paint-tint paint-line border-l-8 p-4">{item}</li>
             ))}
           </ul>
         </SideBlock>

@@ -25,7 +25,8 @@ const documents = Astro.props.documents.map((item) => ({
       {documents.map((item) => (
         <li
           data-item={item.filter && JSON.stringify(item.filter)}
-          class="flex flex-col gap-x-6 border-b border-line py-3 md:flex-row md:items-baseline md:justify-between"
+          data-paint={item.paint}
+          class="paint-line flex flex-col gap-x-6 border-b border-l-8 border-b-line py-3 pl-4 md:flex-row md:items-baseline md:justify-between"
         >
           <div>
             <a href={item.href} class="link inline-block py-1 font-semibold" type="application/pdf">
@@ -33,7 +34,7 @@ const documents = Astro.props.documents.map((item) => ({
             </a>
             {item.issuedTo && <p>Выдан: {item.issuedTo}</p>}
           </div>
-          <p class="text-steel md:text-right">{item.meta}</p>
+          <p class="md:text-right">{item.meta}</p>
         </li>
       ))}
     </ul>

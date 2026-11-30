@@ -1,17 +1,16 @@
 ---
 import { getEntry } from 'astro:content';
-import Breadcrumbs from '@/components/Breadcrumbs.astro';
-import ContactList from '@/components/ContactList.astro';
-import SideBlock from '@/components/SideBlock.astro';
+import PageHeader from '@/components/PageHeader.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
+import { formatPhone } from '@/lib/format';
+import type { Paint } from '@/lib/paint';
 
 const contacts = (await getEntry('contacts', 'main'))?.data;
 if (!contacts) throw new Error('contacts: нужен один файл main.yaml');
 
-const hasPeople = contacts.phones.length + contacts.emails.length > 0;
-const places = [
-  { title: 'Офис', ...contacts.office },
-  { title: 'Склад', ...contacts.warehouse },
+const places: { title: string; paint: Paint; address: string; hours: string; mapUrl: string }[] = [
+  { title: 'Офис', paint: 'pine' as const, ...contacts.office },
+  { title: 'Склад', paint: 'oxide' as const, ...contacts.warehouse },
 ].filter((place) => place.address);
 const legal = [
   ['Наименование', contacts.legal.name],
@@ -19,6 +18,8 @@ const legal = [
   ['Юридический адрес', contacts.legal.address],
   ['Банк', contacts.legal.bank],
 ].filter(([, value]) => value);
+const tile = 'paint flex min-h-52 flex-col justify-between gap-6 p-6 md:p-8';
+const big = 'link block w-fit py-1 text-h3 leading-tight font-bold [font-stretch:78%] [overflow-wrap:anywhere] md:text-[2.25rem]';
 ---
 
 <PageLayout
@@ -26,40 +27,70 @@ const legal = [
   description="Телефоны, email, адреса офиса и склада, реквизиты ЧП «Неофарб». Форма заявки на подбор системы окраски."
   request="form"
 >
-  <div class="wrap pt-4">
-    <Breadcrumbs items={[{ label: 'Главная', href: '/' }]} current="Контакты" />
-    <h1 class="mt-4 mb-6">Контакты</h1>
+  <PageHeader title="Контакты" paint="plum" items={[{ label: 'Главная', href: '/' }]} current="Контакты" />
+  <div class="wrap grid gap-4 py-10 md:grid-cols-2 xl:grid-cols-6">
     {
-      hasPeople && (
-        <SideBlock title="Телефоны и email">
-          <ContactList contacts={contacts} />
-        </SideBlock>
+      contacts.phones.length > 0 && (
+        <section class={`${tile} xl:col-span-4`} data-paint="yellow">
+          <h2 class="text-h3">Телефоны</h2>
+          <ul class="space-y-4">
+            {contacts.phones.map((phone) => (
+              <li>
+                {phone.department}
+                <a href={`tel:${phone.number}`} class:list={[big, 'md:text-[3rem]']}>
+                  {formatPhone(phone.number)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      contacts.emails.length > 0 && (
+        <section class={`${tile} xl:col-span-2`} data-paint="blue">
+          <h2 class="text-h3">Email</h2>
+          <ul class="space-y-4">
+            {contacts.emails.map((email) => (
+              <li>
+                {email.department}
+                <a href={`mailto:${email.address}`} class="link block w-fit py-1 text-h3 font-bold [font-stretch:78%]">
+                  {email.address}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )
     }
     {
       places.map((place) => (
-        <SideBlock title={place.title}>
-          <p>{place.address}</p>
-          {place.hours && <p class="mt-2">{place.hours}</p>}
-          {place.mapUrl && (
-            <a href={place.mapUrl} class="link mt-2 inline-block py-1">
-              Показать на карте
-            </a>
-          )}
-        </SideBlock>
+        <section class={`${tile} xl:col-span-2`} data-paint={place.paint}>
+          <h2 class="text-h3">{place.title}</h2>
+          <div>
+            <p class="text-lead">{place.address}</p>
+            {place.hours && <p class="mt-2">{place.hours}</p>}
+            {place.mapUrl && (
+              <a href={place.mapUrl} class="link mt-2 inline-block py-1">
+                Показать на карте
+              </a>
+            )}
+          </div>
+        </section>
       ))
     }
-    <SideBlock title="Реквизиты">
+    <section class={`${tile} md:col-span-2 xl:col-span-2`} data-paint="zinc">
+      <h2 class="text-h3">Реквизиты</h2>
       <dl class="space-y-2">
         {
           legal.map(([term, value]) => (
             <div>
-              <dt class="text-steel">{term}</dt>
-              <dd>{value}</dd>
+              <dt>{term}</dt>
+              <dd class="font-semibold">{value}</dd>
             </div>
           ))
         }
       </dl>
-    </SideBlock>
+    </section>
   </div>
 </PageLayout>

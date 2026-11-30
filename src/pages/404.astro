@@ -1,6 +1,8 @@
 ---
 import PageLayout from '@/layouts/PageLayout.astro';
 import { categoryUrl, getCategories } from '@/lib/catalog';
+import type { CategoryId } from '@/lib/categories';
+import { categoryPaint } from '@/lib/paint';
 
 const categories = await getCategories();
 ---
@@ -11,20 +13,26 @@ const categories = await getCategories();
   request="none"
   noindex
 >
-  <div class="wrap section">
-    <h1>Страница не найдена</h1>
-    <p class="mt-4 max-w-[60ch] text-lead">Адрес изменился или набран с ошибкой. Продукты ищите в каталоге:</p>
-    <ul class="mt-6 space-y-1">
-      <li><a href="/catalog/" class="link inline-block py-1 font-semibold">Весь каталог</a></li>
-      {
-        categories.map((category) => (
-          <li>
-            <a href={categoryUrl(category.id)} class="link inline-block py-1">
-              {category.data.name}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+  <div class="paint" data-paint="yellow">
+    <div class="wrap section">
+      <h1>Страница не найдена</h1>
+      <p class="mt-5 max-w-[50ch] text-lead font-medium">Адрес изменился или набран с ошибкой. Продукты ищите в каталоге.</p>
+      <a href="/catalog/" class="btn btn-dark mt-8">Весь каталог</a>
+    </div>
   </div>
+  <ul class="grid md:grid-cols-5">
+    {
+      categories.map((category) => (
+        <li>
+          <a
+            href={categoryUrl(category.id)}
+            class="paint flex min-h-24 items-end p-5 text-h3 font-bold [font-stretch:78%] hover:underline md:min-h-48"
+            data-paint={categoryPaint(category.id as CategoryId)}
+          >
+            {category.data.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </PageLayout>

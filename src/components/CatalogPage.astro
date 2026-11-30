@@ -3,8 +3,9 @@ import PageLayout from '@/layouts/PageLayout.astro';
 import { categoryUrl, filterGroups, getCategories, getProducts } from '@/lib/catalog';
 import type { CategoryId } from '@/lib/categories';
 import { plural } from '@/lib/format';
-import Breadcrumbs from './Breadcrumbs.astro';
+import { categoryPaint, type Paint } from '@/lib/paint';
 import CatalogList from './CatalogList.astro';
+import PageHeader from './PageHeader.astro';
 
 interface Props {
   /** Без категории — весь каталог. */
@@ -23,39 +24,43 @@ const title = category ? `${name} INDOCOAT — каталог «Неофарб»
 const description = category
   ? `${name} INDOCOAT: ${count}. Характеристики, документы и заявка в ЧП «Неофарб».`
   : `Каталог ЧП «Неофарб»: ${count} INDOCOAT и NEOZRC. Фильтры, характеристики, документы и заявка.`;
-const links = [
-  { href: '/catalog/', label: 'Все', current: !id },
-  ...categories.map((item) => ({ href: categoryUrl(item.id), label: item.data.name, current: item.id === id })),
+const links: { href: string; label: string; paint: Paint; current: boolean }[] = [
+  { href: '/catalog/', label: 'Все', paint: 'yellow', current: !id },
+  ...categories.map((item) => ({
+    href: categoryUrl(item.id),
+    label: item.data.name,
+    paint: categoryPaint(item.id as CategoryId),
+    current: item.id === id,
+  })),
 ];
 ---
 
 <PageLayout title={title} description={description}>
-  <div class="wrap pt-4 pb-16">
-    <Breadcrumbs
-      items={[{ label: 'Главная', href: '/' }, ...(category ? [{ label: 'Каталог', href: '/catalog/' }] : [])]}
-      current={name}
-    />
-    <h1 class="mt-4">{name}</h1>
-    {category?.data.description && <p class="mt-4 max-w-[70ch] text-lead">{category.data.description}</p>}
-    {
-      category && (
-        <nav aria-label="Категории" class="mt-6">
-          <ul class="flex flex-wrap gap-x-6">
-            {links.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  class="block py-2 decoration-2 underline-offset-8 hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline"
-                  aria-current={link.current ? 'page' : undefined}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
-    <div class="mt-8"><CatalogList products={products} groups={groups} /></div>
-  </div>
+  <PageHeader
+    title={name}
+    lead={category?.data.description}
+    paint={id ? categoryPaint(id) : 'yellow'}
+    items={[{ label: 'Главная', href: '/' }, ...(category ? [{ label: 'Каталог', href: '/catalog/' }] : [])]}
+    current={name}
+  />
+  <nav aria-label="Категории">
+    <ul class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="paint flex min-h-14 items-center gap-2 px-4 py-3 font-semibold hover:underline md:justify-center"
+              data-paint={link.paint}
+              aria-current={link.current ? 'page' : undefined}
+            >
+              {link.current && <span class="size-3 bg-current" aria-hidden="true" />}
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="wrap pt-10 pb-16"><CatalogList products={products} groups={groups} /></div>
 </PageLayout>

@@ -1,18 +1,11 @@
 ---
-// Демостраница и макеты. В боевую сборку не попадают.
-import HomeMockup from '@/demo/HomeMockup.astro';
-import ProductMockup from '@/demo/ProductMockup.astro';
+// Демостраница компонентов. В боевую сборку не попадает.
 import Styleguide from '@/demo/Styleguide.astro';
 import { SITE_ENV } from 'astro:env/server';
 
 export function getStaticPaths() {
-  if (SITE_ENV === 'production') return [];
-  return [undefined, 'home', 'product'].map((page) => ({ params: { page } }));
+  return SITE_ENV === 'production' ? [] : [{ params: { page: undefined } }];
 }
-
-const { page } = Astro.params;
 ---
 
-{page === undefined && <Styleguide />}
-{page === 'home' && <HomeMockup />}
-{page === 'product' && <ProductMockup />}
+<Styleguide />

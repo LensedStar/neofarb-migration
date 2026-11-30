@@ -1,54 +1,83 @@
 ---
+import type { Paint } from '@/lib/paint';
+
 interface Props {
   title: string;
   subtitle: string;
+  facts?: { value: string; text: string }[];
   /** Петля без звука, например /videos/hero.mp4. Слот media — её постер. */
   video?: string;
 }
 
-const { title, subtitle, video } = Astro.props;
+const { title, subtitle, facts = [], video } = Astro.props;
 const media = await Astro.slots.render('media');
 const hasMedia = Boolean(media?.trim());
+const paints: Paint[] = ['blue', 'pine', 'zinc', 'oxide'];
 ---
 
-<section
-  class:list={[
-    'on-dark bg-graphite text-white',
-    hasMedia && 'xl:grid xl:min-h-[38rem] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
-  ]}
->
-  <div
-    class:list={[
-      'flex flex-col justify-center py-12 md:py-16',
-      hasMedia ? 'text px-4 md:px-8 xl:pr-16' : 'wrap xl:py-24',
-    ]}
-  >
+<section class="grid xl:min-h-[42rem] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:grid-rows-[minmax(0,1fr)_auto]">
+  <div class="text paint flex flex-col justify-center px-4 py-14 md:px-8 md:py-20 xl:row-span-2 xl:pr-16" data-paint="yellow">
     <h1>{title}</h1>
-    <p class="mt-5 max-w-[36ch] text-lead md:text-h3">{subtitle}</p>
-    <div class="mt-8 flex flex-col gap-3 md:flex-row">
+    <p class="mt-6 max-w-[34ch] text-lead font-medium md:text-h3">{subtitle}</p>
+    <div class="mt-9 flex flex-col gap-3 md:flex-row">
       <slot name="actions" />
     </div>
   </div>
+
+  <div class="stripes relative min-h-64 md:min-h-96 xl:min-h-0" data-hero-video={hasMedia ? video : undefined}>
+    {hasMedia && <Fragment set:html={media} />}
+    {
+      hasMedia && video && (
+        <button type="button" hidden class="btn btn-dark absolute right-4 bottom-4" data-hero-toggle>
+          Остановить видео
+        </button>
+      )
+    }
+  </div>
+
   {
-    hasMedia && (
-      <div class="relative min-h-64 md:min-h-96" data-hero-video={video}>
-        <Fragment set:html={media} />
-        {video && (
-          <button type="button" hidden class="btn absolute right-4 bottom-4 bg-graphite text-white" data-hero-toggle>
-            Остановить видео
-          </button>
-        )}
-      </div>
+    facts.length > 0 && (
+      <dl class="grid grid-cols-2" aria-label="Факты о компании">
+        {facts.map((fact, index) => (
+          <div
+            class:list={['paint flex flex-col justify-end p-4 md:p-6', index > 1 && 'max-md:col-span-2']}
+            data-paint={paints[index % paints.length]}
+          >
+            <dt class="order-2 mt-1 leading-snug">{fact.text}</dt>
+            <dd class:list={['text-h3 leading-tight font-bold [font-stretch:76%]', fact.value.length <= 16 && 'md:text-[1.75rem]']}>
+              {/* Слова не рвём по дефису: номер ТУ читается целиком. */}
+              {fact.value.split(' ').map((word) => <Fragment><span class="inline-block">{word}</span>{' '}</Fragment>)}
+            </dd>
+          </div>
+        ))}
+      </dl>
     )
   }
 </section>
 
 <style>
-  /* Текст стоит по общей сетке, фото уходит к краю экрана. */
+  /* Текст стоит по общей сетке, правая часть уходит к краю экрана. */
   @media (width >= 80rem) {
     .text {
       padding-left: max(2rem, calc((100% * 12 / 7 - 80rem) / 2 + 2rem));
     }
+  }
+
+  /* Пока нет фото: полосы выкрасок над шашечной картой. */
+  .stripes {
+    background:
+      linear-gradient(var(--color-oxide), var(--color-oxide)) 0 0 / 20.4% 58% no-repeat,
+      linear-gradient(var(--color-pine), var(--color-pine)) 25% 0 / 20.4% 70% no-repeat,
+      linear-gradient(var(--color-blue), var(--color-blue)) 50% 0 / 20.4% 82% no-repeat,
+      linear-gradient(var(--color-plum), var(--color-plum)) 75% 0 / 20.4% 66% no-repeat,
+      linear-gradient(var(--color-zinc), var(--color-zinc)) calc(100% + 2px) 0 / calc(20.4% + 2px) 76% no-repeat,
+      conic-gradient(
+          var(--color-graphite) 25%,
+          var(--color-white) 0 50%,
+          var(--color-graphite) 0 75%,
+          var(--color-white) 0
+        )
+        0 0 / 3rem 3rem;
   }
 </style>
 

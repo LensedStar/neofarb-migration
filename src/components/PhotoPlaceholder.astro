@@ -1,18 +1,44 @@
 ---
-// Заглушка вместо фото. Заполняет родителя с position: relative. Только вне боевой сборки.
+// Заглушка вместо фото. Заполняет родителя с position: relative. Цвет берёт у ближайшего data-paint.
+// Только вне боевой сборки.
 interface Props {
   label: string;
+  /** Подпись сверху, если внизу стоит заголовок. */
+  top?: boolean;
 }
 
-const { label } = Astro.props;
+const { label, top = false } = Astro.props;
 ---
 
-<span class="placeholder absolute inset-0 flex items-center justify-center border border-line p-1 text-center text-graphite" data-placeholder>
-  <span class="bg-white px-1 leading-tight">{label}</span>
+<span class:list={['placeholder paint-tint absolute inset-0 flex p-1 text-graphite', top ? 'items-start' : 'items-end']} data-placeholder>
+  <span class="relative z-10 bg-white px-1 leading-tight">{label}</span>
 </span>
 
 <style>
-  .placeholder {
-    background: repeating-linear-gradient(-45deg, var(--color-surface) 0 14px, var(--color-line) 14px 15px);
+  /* Выкраска на шашечной карте укрывистости. */
+  .placeholder::before,
+  .placeholder::after {
+    position: absolute;
+    top: 22%;
+    bottom: 34%;
+    content: '';
+  }
+
+  .placeholder::before {
+    right: 10%;
+    left: 34%;
+    background: conic-gradient(
+        var(--color-graphite) 25%,
+        var(--color-white) 0 50%,
+        var(--color-graphite) 0 75%,
+        var(--color-white) 0
+      )
+      0 0 / 1.25rem 1.25rem;
+  }
+
+  .placeholder::after {
+    right: 34%;
+    left: 10%;
+    background: var(--paint);
   }
 </style>

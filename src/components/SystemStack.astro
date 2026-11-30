@@ -1,0 +1,28 @@
+---
+// Система покрытий в разрезе: снизу металл, выше слои в порядке нанесения.
+import type { Paint } from '@/lib/paint';
+
+interface Props {
+  title: string;
+  /** От металла наружу. */
+  layers: string[];
+}
+
+const { title, layers } = Astro.props;
+const paints: Paint[] = ['zinc', 'blue', 'yellow', 'pine', 'oxide'];
+---
+
+<article class="flex flex-col">
+  <h3 class="mb-4">{title}</h3>
+  {/* В разметке порядок нанесения, на экране верхний слой сверху. */}
+  <ol class="mt-auto flex flex-col-reverse">
+    {
+      layers.map((layer, index) => (
+        <li class="paint flex min-h-14 items-center px-4 py-2" data-paint={paints[index % paints.length]}>
+          {layer}
+        </li>
+      ))
+    }
+  </ol>
+  <div class="metal flex min-h-12 items-center px-4"><span class="bg-white px-2">Металл</span></div>
+</article>

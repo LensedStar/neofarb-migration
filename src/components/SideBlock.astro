@@ -1,14 +1,22 @@
 ---
-// Блок страницы: заголовок слева, содержимое справа.
+// Блок страницы: заголовок слева с полосой краски, содержимое справа.
 interface Props {
   title: string;
   id?: string;
+  /** Подложка в тон краски страницы. */
+  tint?: boolean;
 }
 
-const { title, id } = Astro.props;
+const { title, id, tint = false } = Astro.props;
 ---
 
-<section id={id} class="grid gap-6 border-t border-line py-10 first:border-t-0 xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] xl:gap-12">
-  <h2 class="text-h3">{title}</h2>
+<section
+  id={id}
+  class:list={[
+    'grid gap-6 py-10 md:py-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] xl:gap-12',
+    tint ? 'paint-tint -mx-4 px-4 md:-mx-8 md:px-8' : 'border-t border-line first:border-t-0',
+  ]}
+>
+  <h2 class="paint-line self-start border-l-8 pl-4 text-[1.625rem] leading-tight">{title}</h2>
   <div class="min-w-0 [&_h3]:text-lead"><slot /></div>
 </section>

@@ -9,7 +9,7 @@ const { notes = [] } = Astro.props;
 
 {
   notes.length > 0 && (
-    <div class="mt-4 max-w-[70ch] space-y-2 text-steel">
+    <div class="mt-4 max-w-[70ch] space-y-2">
       {notes.map((note) => (
         <p class="whitespace-pre-line">{note}</p>
       ))}

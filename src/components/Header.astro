@@ -19,21 +19,21 @@ const menu = [
 ---
 
 {/* display: contents — чтобы прилипала только нижняя строка шапки. */}
-<header class="on-dark contents">
+<header class="contents">
   {
     phone && (
-      <div class="bg-graphite text-white md:hidden">
-        <a href={`tel:${phone.number}`} class="wrap block pt-2">
+      <div class="paint md:hidden" data-paint="graphite">
+        <a href={`tel:${phone.number}`} class="wrap block py-2">
           {phone.department}: {formatPhone(phone.number)}
         </a>
       </div>
     )
   }
 
-  <div class="sticky top-0 z-20 bg-graphite text-white">
+  <div class="sticky top-0 z-20 bg-white">
     <div class="wrap flex min-h-16 items-center gap-x-3 xl:gap-x-8">
       {/* TODO: заменить текст логотипом «Неофарб», когда его пришлёт заказчик. */}
-      <a href="/" class="mr-auto py-2 text-h3 font-bold">Неофарб</a>
+      <a href="/" class="mr-auto py-2 text-[1.625rem] font-bold [font-stretch:78%]">Неофарб</a>
 
       <nav aria-label="Основное меню" class="hidden xl:block">
         <ul class="flex gap-6">
@@ -42,7 +42,7 @@ const menu = [
               <li>
                 <a
                   href={item.href}
-                  class="block py-3 decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline"
+                  class="block border-b-4 border-transparent py-3 font-medium hover:border-yellow aria-[current=page]:border-graphite"
                   aria-current={item.current}
                 >
                   {item.label}
@@ -63,20 +63,25 @@ const menu = [
       <a href={requestHref} class="btn btn-primary px-3 md:px-5">Запросить КП</a>
       <button type="button" popovertarget="menu" class="btn -mr-3 px-3 xl:hidden">Меню</button>
     </div>
+    <div class="colorbar" aria-hidden="true"></div>
   </div>
 
   {/* Popover API: открытие, Esc и закрытие по клику снаружи работают без JavaScript. */}
-  <nav id="menu" popover aria-label="Меню" class="menu bg-graphite text-white">
+  <nav id="menu" popover aria-label="Меню" class="menu paint" data-paint="yellow">
     <div class="wrap">
       <div class="flex min-h-16 items-center justify-between">
-        <span class="text-h3 font-bold">Меню</span>
+        <span class="text-[1.625rem] font-bold [font-stretch:78%]">Меню</span>
         <button type="button" popovertarget="menu" popovertargetaction="hide" class="btn -mr-3 px-3">Закрыть</button>
       </div>
       <ul>
         {
           menu.map((item) => (
-            <li class="border-t border-steel">
-              <a href={item.href} class="block py-4 text-lead" aria-current={item.current}>
+            <li class="border-t-2 border-graphite">
+              <a
+                href={item.href}
+                class="block py-4 text-[2rem] leading-none font-bold [font-stretch:78%] aria-[current=page]:underline"
+                aria-current={item.current}
+              >
                 {item.label}
               </a>
             </li>

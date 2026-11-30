@@ -1,0 +1,26 @@
+---
+import type { Paint } from '@/lib/paint';
+import Breadcrumbs from './Breadcrumbs.astro';
+
+interface Props {
+  title: string;
+  lead?: string;
+  paint: Paint;
+  items: { label: string; href: string }[];
+  current: string;
+}
+
+const { title, lead, paint, items, current } = Astro.props;
+---
+
+<div data-paint={paint}>
+  <div class="paint">
+    <div class="wrap pt-4 pb-10 md:pb-14">
+      <Breadcrumbs items={items} current={current} />
+      <h1 class="mt-8 md:mt-12">{title}</h1>
+      {lead && <p class="mt-5 max-w-[60ch] text-lead font-medium">{lead}</p>}
+      <slot />
+    </div>
+  </div>
+  <div class="hiding" style="--cover: 72%" aria-hidden="true"></div>
+</div>

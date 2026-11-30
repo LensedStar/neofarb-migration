@@ -1,7 +1,7 @@
 ---
-import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import DocumentList from '@/components/DocumentList.astro';
 import FilterLayout from '@/components/FilterLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { allDocuments, documentGroups } from '@/lib/documents';
 
@@ -12,10 +12,9 @@ const documents = await allDocuments();
   title="Документы: TDS, сертификаты — «Неофарб»"
   description="Технические описания (TDS), паспорта безопасности и сертификаты на материалы NEOZRC и INDOCOAT в ЧП «Неофарб»."
 >
-  <div class="wrap pt-4 pb-16">
-    <Breadcrumbs items={[{ label: 'Главная', href: '/' }]} current="Документы" />
-    <h1 class="mt-4">Документы</h1>
-    <div class="mt-8">
+  <PageHeader title="Документы" paint="blue" items={[{ label: 'Главная', href: '/' }]} current="Документы" />
+  <div class="wrap pt-10 pb-16" data-paint="blue">
+    <div>
       {
         documents.length > 0 ? (
           <FilterLayout

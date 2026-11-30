@@ -1,6 +1,6 @@
 ---
 import { getEntry, render } from 'astro:content';
-import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PageHeader from '@/components/PageHeader.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { formatDate } from '@/lib/format';
 
@@ -15,9 +15,13 @@ const hasText = Boolean(entry.body?.trim());
   description="Политика ЧП «Неофарб» в отношении обработки персональных данных."
   request="none"
 >
-  <div class="wrap pt-4 pb-16">
-    <Breadcrumbs items={[{ label: 'Главная', href: '/' }]} current="Политика обработки данных" />
-    <h1 class="mt-4">Политика обработки данных</h1>
+  <PageHeader
+    title="Политика обработки данных"
+    paint="zinc"
+    items={[{ label: 'Главная', href: '/' }]}
+    current="Политика обработки данных"
+  />
+  <div class="wrap pb-16">
     {
       hasText ? (
         <div class="text mt-8 max-w-[70ch]">

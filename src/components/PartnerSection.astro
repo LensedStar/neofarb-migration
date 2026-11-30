@@ -8,29 +8,30 @@ import VideoList from './VideoList.astro';
 const { partner } = await getPage('about');
 const videos = await getVideos('partner');
 const documents = await companyDocuments('ООО «ЭКОПОЛ»');
+const hasVideo = videos.length > 0 || SHOW_PLACEHOLDERS;
 ---
 
-<section class="section border-t border-line">
-  <div class:list={['wrap grid gap-10', (videos.length > 0 || SHOW_PLACEHOLDERS) && 'xl:grid-cols-2 xl:gap-16']}>
+<section class="paint" data-paint="blue">
+  <div class:list={['wrap section grid gap-10', hasVideo && 'xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-16']}>
     <div class="min-w-0">
       <h2>Партнёр: завод ЭКОПОЛ</h2>
-      {partner.text && <p class="mt-4 max-w-[60ch] text-lead">{partner.text}</p>}
+      {partner.text && <p class="mt-5 max-w-[50ch] text-lead">{partner.text}</p>}
       {
         partner.facts.length > 0 && (
-          <dl class="mt-6 flex flex-wrap gap-x-12 gap-y-4">
+          <dl class="mt-8 space-y-4">
             {partner.facts.map((fact) => (
               <div class="flex flex-col">
-                <dt class="order-2 text-steel">{fact.text}</dt>
-                <dd class="text-h3 font-semibold [font-stretch:85%]">{fact.value}</dd>
+                <dt class="order-2">{fact.text}</dt>
+                <dd class="text-h2 font-bold [font-stretch:78%]">{fact.value}</dd>
               </div>
             ))}
           </dl>
         )
       }
-      <a href="/catalog/" class="btn btn-outline mt-8">Материалы INDOCOAT в каталоге</a>
+      <a href="/catalog/" class="btn btn-light mt-8">Материалы INDOCOAT в каталоге</a>
       {
         documents.length > 0 && (
-          <div class="mt-8">
+          <div class="mt-8 bg-white px-5 text-graphite">
             <DocumentList documents={documents} />
           </div>
         )

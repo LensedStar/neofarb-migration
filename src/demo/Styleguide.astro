@@ -1,136 +1,124 @@
 ---
-import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import CaseCard from '@/components/CaseCard.astro';
-import CategoryCard from '@/components/CategoryCard.astro';
+import CategoryFan from '@/components/CategoryFan.astro';
 import DocumentList from '@/components/DocumentList.astro';
 import FactStrip from '@/components/FactStrip.astro';
 import FilterPanel from '@/components/FilterPanel.astro';
-import Hero from '@/components/Hero.astro';
-import LayerPlate from '@/components/LayerPlate.astro';
 import LeadForm from '@/components/LeadForm.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder.astro';
 import ProductCard from '@/components/ProductCard.astro';
-import SpecTable from '@/components/SpecTable.astro';
-import VideoFacade from '@/components/VideoFacade.astro';
-import { demoCategories, demoDocuments, demoFacts, demoFilters, demoPartnerDocuments } from './data';
 import SideBlock from '@/components/SideBlock.astro';
+import SpecTable from '@/components/SpecTable.astro';
+import SpecTiles from '@/components/SpecTiles.astro';
+import SystemStack from '@/components/SystemStack.astro';
+import VideoFacade from '@/components/VideoFacade.astro';
+import type { Paint } from '@/lib/paint';
+import { demoCategories, demoDocuments, demoFacts, demoFilters, demoPartnerDocuments } from './data';
 import DemoLayout from './DemoLayout.astro';
-import Placeholder from './Placeholder.astro';
 
-const colors = [
+const paints: Paint[] = ['oxide', 'pine', 'blue', 'plum', 'zinc', 'yellow', 'graphite'];
+const base = [
   ['graphite', '#1C2329', 'bg-graphite'],
   ['steel', '#52616F', 'bg-steel'],
   ['surface', '#F3F4F5', 'bg-surface'],
-  ['white', '#FFFFFF', 'bg-white'],
+  ['line', '#D3D8DC', 'bg-line'],
   ['accent', '#C2470F', 'bg-accent'],
   ['accent-dark', '#9C380B', 'bg-accent-dark'],
-  ['line', '#D3D8DC', 'bg-line'],
-  ['zinc', '#C3CAD0', 'bg-zinc'],
 ];
 ---
 
 <DemoLayout title="Компоненты">
-  <div class="wrap pt-10">
-    <h1 class="mb-8">Компоненты</h1>
-
-    <SideBlock title="Цвета">
+  <PageHeader title="Компоненты" lead="PageHeader: заголовок страницы на краске." paint="plum" items={[{ label: 'Главная', href: '/' }]} current="Компоненты" />
+  <div class="wrap">
+    <SideBlock title="Краски">
       <ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
         {
-          colors.map(([name, value, className]) => (
+          paints.map((paint) => (
+            <li data-paint={paint}>
+              <span class="paint flex h-24 items-end p-3 font-semibold">{paint}</span>
+              <span class="hiding block" />
+              <span class="paint-tint block h-8" />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-4">Категории: oxide — грунты, pine — грунт-эмали, blue — эмали, plum — вспомогательные, zinc — NEOZRC.</p>
+    </SideBlock>
+    <SideBlock title="Основные цвета">
+      <ul class="grid grid-cols-2 gap-4 md:grid-cols-3">
+        {
+          base.map(([name, value, className]) => (
             <li>
-              <span class:list={['block h-20 border border-line', className]} />
+              <span class:list={['block h-16 border border-line', className]} />
               <span class="mt-2 block font-semibold">{name}</span>
               <span class="block text-steel">{value}</span>
             </li>
           ))
         }
       </ul>
-      <p class="mt-4 text-steel">accent-dark, line и zinc добавлены к токенам PRD: наведение, линии, цинк на схеме.</p>
     </SideBlock>
-
     <SideBlock title="Текст">
-      <p class="text-h1 font-semibold [font-stretch:85%]">Заголовок 1</p>
-      <p class="mt-4 text-h2 font-semibold [font-stretch:85%]">Заголовок 2</p>
-      <p class="mt-4 text-h3 font-semibold [font-stretch:85%]">Заголовок 3</p>
+      <p class="text-mega font-bold [font-stretch:75%]">1200</p>
+      <p class="mt-4 text-h1 font-bold [font-stretch:80%]">Заголовок 1</p>
+      <p class="mt-4 text-h2 font-bold [font-stretch:80%]">Заголовок 2</p>
+      <p class="mt-4 text-h3 font-bold [font-stretch:80%]">Заголовок 3</p>
       <p class="mt-4 text-lead">Вводный текст: IBM Plex Sans, 19 px</p>
-      <p class="mt-4">Основной текст: 16 px. Мельче не используем. №, °C, мкм, 1К и 2К.</p>
+      <p class="mt-4">Основной текст: 16 px. Мельче не используем.</p>
     </SideBlock>
-
     <SideBlock title="Кнопки и ссылки">
       <div class="flex flex-wrap items-center gap-4">
         <a href="#" class="btn btn-primary">Основная</a>
+        <a href="#" class="btn btn-dark">Тёмная</a>
         <a href="#" class="btn btn-outline">Вторая</a>
+        <span class="paint p-3" data-paint="blue"><a href="#" class="btn btn-light">На краске</a></span>
         <a href="#" class="link">Ссылка</a>
       </div>
     </SideBlock>
-
-    <SideBlock title="Breadcrumbs">
-      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog/' }]} current="Грунты" />
+    <SideBlock title="CategoryFan">
+      <CategoryFan items={demoCategories} />
     </SideBlock>
-  </div>
-
-  <Hero title="Hero: заголовок первого экрана" subtitle="Подзаголовок одной строкой">
-    <a slot="actions" href="#" class="btn btn-primary">Основная кнопка</a>
-    <Placeholder slot="media" dark label="Фото или видео" />
-  </Hero>
-  <FactStrip facts={demoFacts} />
-
-  <div class="wrap">
-    <SideBlock title="LayerPlate и CategoryCard">
-      <div class="grid gap-6 md:grid-cols-2">
-        <LayerPlate>
-          <CategoryCard {...demoCategories.emali} layer="enamel" />
-          <CategoryCard {...demoCategories.grunty} layer="primer" />
-        </LayerPlate>
-        <div class="flex">
-          <CategoryCard {...demoCategories.other} layer="plain">
-            <Placeholder slot="media" label="Фото" />
-          </CategoryCard>
-        </div>
-      </div>
-    </SideBlock>
-
     <SideBlock title="FilterPanel и ProductCard">
       <div class="grid gap-8 xl:grid-cols-[16rem_minmax(0,1fr)]">
         <FilterPanel groups={demoFilters} />
         <div class="grid content-start gap-6 md:grid-cols-2">
-          <ProductCard name="Грунт Индопраймер" summary="[Назначение одной строкой]" href="/ui/product/" tags={["[1К]", "[Основа]"]} tdsHref="#">
-            <Placeholder slot="media" label="Фото тары" />
+          <ProductCard name="[Продукт]" summary="[Назначение]" href="#" tags={['[1К]', '[Основа]']} paint="oxide" category="Грунты" tdsHref="#">
+            <PhotoPlaceholder slot="media" label="Фото тары" />
           </ProductCard>
-          <ProductCard name="Индолак 50" summary="" href="#" tags={[]}>
-          </ProductCard>
+          <ProductCard name="[Продукт без данных]" summary="" href="#" tags={[]} paint="blue" category="Эмали" />
         </div>
       </div>
     </SideBlock>
-
-    <SideBlock title="SpecTable">
-      <SpecTable
-        caption="Образец таблицы"
-        columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
-        rows={[
-          ['[Показатель с длинным названием в две строки]', '00–00', '[ед.]', '[Стандарт]'],
-          ['[Показатель 2]', '00', '[ед.]', ''],
-        ]}
-      />
+    <SideBlock title="SpecTiles и SpecTable">
+      <div data-paint="pine">
+        <SpecTiles specs={[{ name: '[Показатель 1]', value: '00', unit: '%' }, { name: '[Показатель 2]', value: '00–00', unit: 'ед.' }]} />
+      </div>
+      <div class="mt-6">
+        <SpecTable
+          caption="Образец таблицы"
+          columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
+          rows={[['[Показатель 1]', '00–00', '[ед.]', '[Стандарт]'], ['[Показатель 2]', '00', '[ед.]', '']]}
+        />
+      </div>
     </SideBlock>
-
+    <SideBlock title="SystemStack">
+      <div class="max-w-md"><SystemStack title="[Система]" layers={['[Слой 1]', '[Слой 2]', '[Слой 3]']} /></div>
+    </SideBlock>
     <SideBlock title="DocumentList">
       <DocumentList documents={[...demoDocuments, ...demoPartnerDocuments]} />
     </SideBlock>
-
     <SideBlock title="VideoFacade">
       <div class="max-w-xl">
         <VideoFacade title="[Название ролика]" src="about:blank" credit="Видео: [владелец]">
-          <Placeholder slot="poster" label="Обложка" />
+          <PhotoPlaceholder slot="poster" label="Обложка" />
         </VideoFacade>
       </div>
     </SideBlock>
-
     <SideBlock title="CaseCard">
       <CaseCard title="[Объект]" client="[Клиент, с согласия]" task="[Задача]" system="[Система покрытия]">
-        <Placeholder slot="media" label="Фото объекта" />
+        <PhotoPlaceholder slot="media" label="Фото объекта" />
       </CaseCard>
     </SideBlock>
-
     <SideBlock title="LeadForm" id="request">
       <LeadForm id="demo" />
       <h3 class="mt-12 mb-4">Ошибка</h3>
@@ -139,4 +127,5 @@ const colors = [
       <LeadForm id="demo-success" state="success" />
     </SideBlock>
   </div>
+  <FactStrip facts={demoFacts} />
 </DemoLayout>

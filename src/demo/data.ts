@@ -1,3 +1,4 @@
+import type { Paint } from '@/lib/paint';
 import type { Contacts, DocumentItem, FilterGroup } from '@/lib/types';
 
 // Заглушки для макетов. Настоящие контакты — только в src/content/contacts/main.yaml.
@@ -12,14 +13,13 @@ export const demoContacts: Contacts = {
   legal: { name: 'ЧП «Неофарб»', unp: '000000000', address: '[Юридический адрес]', bank: '[Банковские реквизиты]' },
 };
 
-// Названия и число продуктов — из инвентаря в PRD.
-export const demoCategories = {
-  emali: { name: 'Эмали', text: 'Наружный слой', href: '/catalog/emali/', count: 4 },
-  grunty: { name: 'Грунты', text: 'Слой на металле', href: '/catalog/grunty/', count: 6 },
-  gruntEmali: { name: 'Грунт-эмали', text: 'Грунт и эмаль в одном материале', href: '/catalog/grunt-emali/', count: 4 },
-  neozrc: { name: 'NEOZRC', text: 'Холодное цинкование, наше производство', href: '/neozrc/', count: 3 },
-  other: { name: 'Вспомогательные', text: 'Лак, антигравий, антисиликон, добавки', href: '/catalog/vspomogatelnye/', count: 4 },
-};
+export const demoCategories: { name: string; text: string; href: string; count: number; paint: Paint }[] = [
+  { name: 'Грунты', text: '[Текст]', href: '#', count: 6, paint: 'oxide' },
+  { name: 'Грунт-эмали', text: '[Текст]', href: '#', count: 4, paint: 'pine' },
+  { name: 'Эмали', text: '[Текст]', href: '#', count: 4, paint: 'blue' },
+  { name: 'NEOZRC', text: '[Текст]', href: '#', count: 3, paint: 'zinc' },
+  { name: 'Вспомогательные', text: '[Текст]', href: '#', count: 4, paint: 'plum' },
+];
 
 // Факты — из PRD.
 export const demoFacts = [

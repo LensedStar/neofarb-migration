@@ -1,20 +1,23 @@
 ---
+import type { Paint } from '@/lib/paint';
+
 interface Props {
   facts: { value: string; text: string }[];
   label?: string;
 }
 
 const { facts, label = 'Факты о компании' } = Astro.props;
+const paints: Paint[] = ['yellow', 'blue', 'pine', 'oxide'];
 ---
 
 {
   facts.length > 0 && (
-    <section aria-label={label} class="border-b border-line">
-      <dl class="wrap grid md:grid-cols-2 md:gap-x-8 xl:grid-cols-4">
-        {facts.map((fact) => (
-          <div class="flex flex-col border-line py-4 max-md:not-first:border-t md:py-6">
-            <dt class="order-2 text-steel">{fact.text}</dt>
-            <dd class="text-h3 font-semibold [font-stretch:85%]">{fact.value}</dd>
+    <section aria-label={label}>
+      <dl class="grid md:grid-cols-2">
+        {facts.map((fact, index) => (
+          <div class="paint flex flex-col px-4 py-8 md:px-8 md:py-12 md:odd:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]" data-paint={paints[index % paints.length]}>
+            <dt class="order-2 mt-3 max-w-[30ch] text-lead leading-snug font-medium">{fact.text}</dt>
+            <dd class="text-mega font-bold [font-stretch:75%]">{fact.value}</dd>
           </div>
         ))}
       </dl>

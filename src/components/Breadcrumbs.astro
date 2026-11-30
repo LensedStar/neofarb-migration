@@ -24,12 +24,10 @@ const trail = [...items, { label: current, href: Astro.url.pathname }].map((item
           <a href={item.href} class="link py-2">
             {item.label}
           </a>
-          <span aria-hidden="true" class="text-steel">
-            /
-          </span>
+          <span aria-hidden="true">/</span>
         </li>
       ))
     }
-    <li aria-current="page" class="py-2 text-steel">{current}</li>
+    <li aria-current="page" class="py-2 font-semibold">{current}</li>
   </ol>
 </nav>

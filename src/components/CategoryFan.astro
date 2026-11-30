@@ -22,10 +22,10 @@ const { items } = Astro.props;
 const heights = ['xl:min-h-56', 'xl:min-h-68', 'xl:min-h-80', 'xl:min-h-92', 'xl:min-h-64'];
 ---
 
-<ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-5 xl:items-end xl:gap-0">
+<ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-5 xl:items-end xl:gap-0" data-rise>
   {
     items.map((item, index) => (
-      <li class="md:max-xl:last:odd:col-span-2">
+      <li class="md:max-xl:last:odd:col-span-2" style={`--i: ${index}`}>
         <a href={item.href} class="group grid grid-cols-[minmax(0,1fr)_7.5rem] md:block" data-paint={item.paint}>
           <span class:list={['paint flex min-h-36 flex-col justify-between gap-5 p-4 xl:p-5', !item.image && !SHOW_PLACEHOLDERS && 'max-md:col-span-2', heights[index % heights.length]]}>
             <span class="font-semibold">{plural(item.count, 'продукт', 'продукта', 'продуктов')}</span>

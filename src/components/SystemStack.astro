@@ -15,10 +15,10 @@ const paints: Paint[] = ['zinc', 'blue', 'yellow', 'pine', 'oxide'];
 <article class="flex flex-col">
   <h3 class="mb-4">{title}</h3>
   {/* В разметке порядок нанесения, на экране верхний слой сверху. */}
-  <ol class="mt-auto flex flex-col-reverse">
+  <ol class="mt-auto flex flex-col-reverse" data-layers>
     {
       layers.map((layer, index) => (
-        <li class="paint flex min-h-14 items-center px-4 py-2" data-paint={paints[index % paints.length]}>
+        <li class="paint flex min-h-14 items-center px-4 py-2" data-paint={paints[index % paints.length]} style={`--i: ${index}`}>
           {layer}
         </li>
       ))

@@ -13,7 +13,7 @@ interface Props {
 const { title, lead, paint, items, current } = Astro.props;
 ---
 
-<div data-paint={paint}>
+<div data-paint={paint} data-page-paint>
   <div class="paint">
     <div class="wrap pt-4 pb-10 md:pb-14">
       <Breadcrumbs items={items} current={current} />
@@ -22,5 +22,5 @@ const { title, lead, paint, items, current } = Astro.props;
       <slot />
     </div>
   </div>
-  <div class="hiding" style="--cover: 72%" aria-hidden="true"></div>
+  <div class="hiding" style="--cover: 0.72" aria-hidden="true"></div>
 </div>

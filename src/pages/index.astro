@@ -179,12 +179,13 @@ const stagger = ['', 'xl:mt-10', 'xl:mt-20'];
   <section class="paint-tint section" data-paint="yellow">
     <div class="wrap">
       <h2>Как работаем</h2>
-      <ol class="mt-10 grid gap-3 md:grid-cols-2 xl:grid-cols-4 xl:gap-0">
+      <ol class="mt-10 grid gap-3 md:grid-cols-2 xl:grid-cols-4 xl:gap-0" data-steps>
         {
           home.steps.map((step, index) => (
             <li
               class="step paint flex min-h-40 flex-col justify-between gap-4 p-5 xl:min-h-56 xl:py-8 xl:pr-10 xl:pl-12"
               data-paint={stepPaints[index % stepPaints.length]}
+              style={`--i: ${index}`}
             >
               <span class="text-mega font-bold [font-stretch:75%]">{index + 1}</span>
               <div>

@@ -17,9 +17,12 @@ const { name, summary, href, tags, paint, category, tdsHref } = Astro.props;
 const media = await Astro.slots.render('media');
 ---
 
-<article class="flex h-full flex-col bg-white" data-paint={paint}>
+<article class="group flex h-full flex-col bg-white" data-paint={paint}>
   {media?.trim() && <div class="paint-tint relative aspect-[4/3]" set:html={media} />}
-  <div class="paint flex min-h-10 items-center px-5 py-2 font-semibold">{category}</div>
+  <div class="paint flex min-h-10 items-center justify-between gap-4 pl-5 font-semibold">
+    <span class="py-2">{category}</span>
+    <span class="hiding h-10! w-24 shrink-0 self-stretch" style="--cover: 0" aria-hidden="true"></span>
+  </div>
   <div class="flex grow flex-col border border-t-0 border-line p-5">
     <h3 class="text-[1.5rem] leading-tight">
       <a href={href} class="underline-offset-4 hover:underline">{name}</a>

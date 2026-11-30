@@ -13,6 +13,13 @@ const { title, subtitle, facts = [], video } = Astro.props;
 const media = await Astro.slots.render('media');
 const hasMedia = Boolean(media?.trim());
 const paints: Paint[] = ['blue', 'pine', 'zinc', 'oxide'];
+const stripes: { paint: Paint; height: string }[] = [
+  { paint: 'oxide', height: '58%' },
+  { paint: 'pine', height: '70%' },
+  { paint: 'blue', height: '82%' },
+  { paint: 'plum', height: '66%' },
+  { paint: 'zinc', height: '76%' },
+];
 ---
 
 <section class="grid xl:min-h-[42rem] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:grid-rows-[minmax(0,1fr)_auto]">
@@ -25,6 +32,15 @@ const paints: Paint[] = ['blue', 'pine', 'zinc', 'oxide'];
   </div>
 
   <div class="stripes relative min-h-64 md:min-h-96 xl:min-h-0" data-hero-video={hasMedia ? video : undefined}>
+    {
+      !hasMedia && (
+        <div class="absolute inset-0 grid grid-cols-5" aria-hidden="true">
+          {stripes.map((stripe, index) => (
+            <span class="paint -mr-px" data-paint={stripe.paint} data-stripe style={`height: ${stripe.height}; --i: ${index}`} />
+          ))}
+        </div>
+      )
+    }
     {hasMedia && <Fragment set:html={media} />}
     {
       hasMedia && video && (
@@ -63,21 +79,16 @@ const paints: Paint[] = ['blue', 'pine', 'zinc', 'oxide'];
     }
   }
 
-  /* Пока нет фото: полосы выкрасок над шашечной картой. */
+  /* Пока нет фото: шашечная карта, поверх неё полосы красок. */
   .stripes {
-    background:
-      linear-gradient(var(--color-oxide), var(--color-oxide)) 0 0 / 20.4% 58% no-repeat,
-      linear-gradient(var(--color-pine), var(--color-pine)) 25% 0 / 20.4% 70% no-repeat,
-      linear-gradient(var(--color-blue), var(--color-blue)) 50% 0 / 20.4% 82% no-repeat,
-      linear-gradient(var(--color-plum), var(--color-plum)) 75% 0 / 20.4% 66% no-repeat,
-      linear-gradient(var(--color-zinc), var(--color-zinc)) calc(100% + 2px) 0 / calc(20.4% + 2px) 76% no-repeat,
-      conic-gradient(
-          var(--color-graphite) 25%,
-          var(--color-white) 0 50%,
-          var(--color-graphite) 0 75%,
-          var(--color-white) 0
-        )
-        0 0 / 3rem 3rem;
+    overflow: hidden;
+    background: conic-gradient(
+        var(--color-graphite) 25%,
+        var(--color-white) 0 50%,
+        var(--color-graphite) 0 75%,
+        var(--color-white) 0
+      )
+      0 0 / 3rem 3rem;
   }
 </style>
 

@@ -1,0 +1,167 @@
+/*
+ * Всё движение сайта — только здесь и только для тех, кто не просил меньше движения.
+ * Смысл один: краска ложится и перекрывает. Без поддержки в браузере страница просто статична.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Между страницами: шапка на месте, цветной заголовок перетекает. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 220ms;
+  }
+
+  [data-site-header] {
+    view-transition-name: site-header;
+  }
+
+  [data-page-paint] {
+    view-transition-name: page-paint;
+  }
+
+  /* Первый экран: полосы красок наносятся сверху вниз, одна за другой. */
+  [data-stripe] {
+    transform-origin: top;
+    animation: draw-down 620ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i) * 80ms);
+  }
+
+  @keyframes draw-down {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  /* Заголовок страницы: краска закрывает шашечную полосу. */
+  [data-page-paint] .hiding::before {
+    animation: cover 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  @keyframes cover {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* Наведение и фокус: краска закрывает шашки до конца. */
+  .hiding::before {
+    transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .group:hover .hiding::before,
+  .group:focus-visible .hiding::before,
+  .group:focus-within .hiding::before {
+    transform: scaleX(1);
+  }
+
+  .btn {
+    transition:
+      background-color 140ms,
+      color 140ms;
+  }
+
+  /* Меню, фильтры на телефоне и увеличенное фото. */
+  [popover] {
+    transition:
+      opacity 200ms,
+      transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  .menu:not(:popover-open),
+  .zoom:not(:popover-open) {
+    opacity: 0;
+  }
+
+  .menu:not(:popover-open) {
+    transform: translateY(-1.5rem);
+  }
+
+  @starting-style {
+    .menu:popover-open {
+      transform: translateY(-1.5rem);
+      opacity: 0;
+    }
+
+    .zoom:popover-open {
+      opacity: 0;
+    }
+  }
+
+  /* На широком экране фильтры — обычная колонка, двигать нечего. */
+  @media (width < 80rem) {
+    .filters:not(:popover-open) {
+      transform: translateY(2rem);
+      opacity: 0;
+    }
+
+    @starting-style {
+      .filters:popover-open {
+        transform: translateY(2rem);
+        opacity: 0;
+      }
+    }
+  }
+
+  /*
+   * Прокрутка управляет движением сама, без JavaScript.
+   * Не сокращать до animation: минификатор впишет туда timeline, и браузер отбросит правило.
+   */
+  @supports (animation-timeline: view()) {
+    /* Лесенка каталога поднимается до своих ступеней. */
+    @media (width >= 80rem) {
+      [data-rise] {
+        overflow: clip;
+        view-timeline: --rise;
+      }
+
+      [data-rise] > li {
+        animation-name: rise;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --rise;
+        animation-range: entry 0% cover 42%;
+      }
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(calc(var(--i) * 1.75rem));
+      }
+    }
+
+    /* Этапы закрашиваются по порядку. */
+    [data-steps] > li {
+      mask: linear-gradient(#000 0 0) left / 100% 100% no-repeat;
+      animation-name: wipe;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i) * 10%) entry calc(64% + var(--i) * 12%);
+    }
+
+    /* Слои системы ложатся на металл в порядке нанесения. */
+    [data-layers] {
+      view-timeline: --layers;
+    }
+
+    [data-layers] > li {
+      mask: linear-gradient(#000 0 0) left / 100% 100% no-repeat;
+      animation-name: wipe;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --layers;
+      animation-range: cover calc(6% + var(--i) * 8%) cover calc(18% + var(--i) * 8%);
+    }
+
+    @keyframes wipe {
+      from {
+        mask-size: 0% 100%;
+      }
+    }
+  }
+}

@@ -80,6 +80,7 @@ const schema = {
 <PageLayout title={title} description={description} product={data.name} image={image?.file}>
   <JsonLd data={schema} />
   <div data-paint={paint}>
+    <div data-page-paint>
     <div class="paint">
       <div class="wrap pt-4"><Breadcrumbs items={breadcrumbs} current={data.name} /></div>
       <div class:list={['wrap grid gap-8 pt-8 pb-10 xl:pb-14', hasGallery && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16']}>
@@ -106,6 +107,7 @@ const schema = {
       </div>
     </div>
     <div class="hiding" aria-hidden="true"></div>
+    </div>
     <div class:list={['wrap pt-8', hasGallery && 'xl:min-h-32']}>
       <div class:list={[hasGallery && 'xl:w-[calc((100%-4rem)*7/12)]']}><SpecTiles specs={data.specs} /></div>
     </div>

@@ -79,10 +79,30 @@ const { groups, total, forms, title, empty } = Astro.props;
       if (empty) empty.hidden = found > 0;
     };
 
+    // Карточки переезжают на новые места. При наборе текста — сразу, без анимации.
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let latest: ViewTransition | undefined;
+    const applyAnimated = () => {
+      if (reduced.matches || !document.startViewTransition) {
+        apply();
+        return;
+      }
+      items.forEach(({ element }, index) => (element.style.viewTransitionName = `item-${index}`));
+      const move = document.startViewTransition(apply);
+      latest = move;
+      // Следующий клик прерывает переход: это не ошибка, а имена снимает только последний.
+      move.ready.catch(() => {});
+      const clear = () => {
+        if (latest === move) items.forEach(({ element }) => (element.style.viewTransitionName = ''));
+      };
+      move.finished.then(clear, clear);
+    };
+
     // Адрес при вводе обновляем с паузой: браузеры ограничивают частоту replaceState.
     let timer: ReturnType<typeof setTimeout> | undefined;
-    form.addEventListener('input', () => {
-      apply();
+    form.addEventListener('input', (event) => {
+      if (event.target === search) apply();
+      else applyAnimated();
       clearTimeout(timer);
       timer = setTimeout(writeUrl, 250);
     });
@@ -99,7 +119,7 @@ const { groups, total, forms, title, empty } = Astro.props;
       clearTimeout(timer);
       // Поля очищаются после события.
       setTimeout(() => {
-        apply();
+        applyAnimated();
         writeUrl();
       });
     });

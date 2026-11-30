@@ -182,6 +182,32 @@ describe('боевая сборка', () => {
     }
   });
 
+  test('движение только внутри prefers-reduced-motion: no-preference', () => {
+    const css = files
+      .filter((name) => name.endsWith('.css'))
+      .map((name) => readFileSync(join(dist, name), 'utf8'))
+      .join('\n')
+      .replace(/\/\*[^]*?\*\//g, '');
+    const marker = /@media screen and \(prefers-reduced-motion: ?no-preference\) ?\{/g;
+    let rest = '';
+    let from = 0;
+    for (let match = marker.exec(css); match; match = marker.exec(css)) {
+      rest += css.slice(from, match.index);
+      let depth = 1;
+      let end = match.index + match[0].length;
+      for (; depth > 0; end += 1) depth += css[end] === '{' ? 1 : css[end] === '}' ? -1 : 0;
+      from = end;
+      marker.lastIndex = end;
+    }
+    rest += css.slice(from);
+    assert.ok(from > 0, 'motion.css не попал в сборку');
+    assert.doesNotMatch(rest, /@keyframes|[;{\s](?:animation|transition)(?:-[a-z]+)?:/);
+    for (const file of files.filter((name) => name.endsWith('.html'))) {
+      const inline = [...readFileSync(join(dist, file), 'utf8').matchAll(/<style[^>]*>([^]*?)<\/style>/g)].map(([, text]) => text).join('');
+      assert.doesNotMatch(inline, /@keyframes|[;{\s](?:animation|transition)(?:-[a-z]+)?:/, file);
+    }
+  });
+
   test('ISO ЭКОПОЛ не публикуем без разрешения', () => {
     for (const file of files.filter((name) => name.endsWith('.html'))) {
       assert.doesNotMatch(readFileSync(join(dist, file), 'utf8'), /ISO\s*(9001|14001)/, file);

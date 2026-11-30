@@ -1,4 +1,5 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
+@import "./motion.css";
 
 /* Основа — токены PRD, краски категорий добавлены в редизайне. Менять цвета только здесь. */
 @theme {
@@ -256,16 +257,25 @@
 
 /* Шашечная карта: так в лаборатории проверяют укрывистость. Левая часть «закрашена». */
 @utility hiding {
+  position: relative;
   height: 1.5rem;
-  background:
-    linear-gradient(90deg, var(--paint) var(--cover, 62%), transparent 0),
-    conic-gradient(
-        var(--color-graphite) 25%,
-        var(--color-white) 0 50%,
-        var(--color-graphite) 0 75%,
-        var(--color-white) 0
-      )
-      0 0 / 1.5rem 1.5rem;
+  overflow: hidden;
+  background: conic-gradient(
+      var(--color-graphite) 25%,
+      var(--color-white) 0 50%,
+      var(--color-graphite) 0 75%,
+      var(--color-white) 0
+    )
+    0 0 / 1.5rem 1.5rem;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    background: var(--paint);
+    content: '';
+    transform: scaleX(var(--cover, 0.62));
+    transform-origin: left;
+  }
 }
 
 /* Полоса всех красок: под шапкой и над подвалом. */

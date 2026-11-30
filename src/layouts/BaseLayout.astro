@@ -1,11 +1,14 @@
 ---
 import '@/styles/global.css';
+import { assertContentIntegrity } from '@/lib/content-integrity';
 import { SITE_ENV } from 'astro:env/server';
 
 interface Props {
   title: string;
   description: string;
 }
+
+await assertContentIntegrity();
 
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);

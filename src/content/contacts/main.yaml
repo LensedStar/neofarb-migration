@@ -1,0 +1,17 @@
+# Единственный источник контактов для всего сайта.
+# На старом сайте номера на главной и в категориях расходятся, поэтому до ответа заказчика пусто.
+phones: [] # TODO: подтверждённые номера по отделам
+emails: [] # TODO: адреса по отделам
+office:
+  address: "" # TODO
+  hours: "" # TODO
+  mapUrl: "" # TODO
+warehouse:
+  address: "" # TODO
+  hours: "" # TODO
+  mapUrl: "" # TODO
+legal:
+  name: "ЧП «Неофарб»" # TODO: полное наименование по регистрации
+  unp: "" # TODO
+  address: "" # TODO
+  bank: "" # TODO

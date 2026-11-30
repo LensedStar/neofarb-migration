@@ -1,0 +1,27 @@
+# Образец для тестов схемы и заготовка нового продукта. Все значения вымышлены, на сайт не попадают.
+slug: test-product
+name: "Тестовый продукт"
+brand: INDOCOAT
+category: grunty
+summary: ""
+description: ""
+components: 1K
+base: ""
+substrates: []
+properties: ["Тестовое свойство"]
+specs:
+  - { name: "Тестовый показатель", value: "1.10", unit: "ед.", standard: "" }
+surfacePrep: []
+conditions: ""
+thinner: {}
+hardeners: []
+thickness: []
+application: []
+drying: []
+nextCoats: []
+packaging: []
+storage: ""
+images: []
+videos: []
+documents: []
+sourceDriveId: ""

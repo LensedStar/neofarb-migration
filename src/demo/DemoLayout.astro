@@ -20,11 +20,6 @@ const { title } = Astro.props;
 </PageLayout>
 
 <script>
-  // В макете заявки не отправляются: обработчик появится в T7.
-  for (const form of document.querySelectorAll<HTMLFormElement>('form')) {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      alert('Это макет: форма ничего не отправляет.');
-    });
-  }
+  // На демостранице фильтры без списка, отправлять нечего.
+  document.querySelector('[data-filter-form]')?.addEventListener('submit', (event) => event.preventDefault());
 </script>

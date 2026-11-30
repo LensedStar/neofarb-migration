@@ -1,5 +1,5 @@
 ---
-// Разметка панели. Фильтрация списка и состояние в URL — задача T4.
+// Логика — в CatalogList.astro. Без JavaScript панель скрыта, виден весь список.
 import type { FilterGroup } from '@/lib/types';
 
 interface Props {
@@ -9,11 +9,19 @@ interface Props {
 const groups = Astro.props.groups.filter((group) => group.options.length > 0);
 ---
 
-<div>
-  <button type="button" popovertarget="filters" class="btn btn-outline w-full xl:hidden">Фильтры</button>
+<noscript>
+  <style is:inline>
+    [data-filter-panel] {
+      display: none;
+    }
+  </style>
+</noscript>
+
+<div data-filter-panel>
+  <button type="button" popovertarget="filters" class="btn btn-outline w-full xl:hidden">Фильтры и поиск</button>
 
   <div id="filters" popover class="filters bg-white text-graphite">
-    <form method="get" class="flex min-h-full flex-col" aria-label="Фильтры каталога">
+    <form method="get" class="flex min-h-full flex-col" aria-label="Фильтры каталога" autocomplete="off" data-filter-form>
       <div class="flex items-center justify-between border-b border-line p-4 xl:hidden">
         <span class="text-h3 font-semibold">Фильтры</span>
         <button type="button" popovertarget="filters" popovertargetaction="hide" class="btn -mr-3 px-3">Закрыть</button>
@@ -39,7 +47,9 @@ const groups = Astro.props.groups.filter((group) => group.options.length > 0);
         }
       </div>
       <div class="sticky bottom-0 flex gap-3 border-t border-line bg-white p-4 xl:static xl:mt-6 xl:border-0 xl:p-0">
-        <button type="submit" class="btn btn-primary grow">Показать</button>
+        <button type="submit" class="btn btn-primary grow xl:hidden">
+          <span>Показать<span data-filter-count></span></span>
+        </button>
         <button type="reset" class="btn btn-outline">Сбросить</button>
       </div>
     </form>

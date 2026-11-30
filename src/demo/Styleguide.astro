@@ -12,7 +12,7 @@ import ProductCard from '@/components/ProductCard.astro';
 import SpecTable from '@/components/SpecTable.astro';
 import VideoFacade from '@/components/VideoFacade.astro';
 import { demoCategories, demoDocuments, demoFacts, demoFilters, demoPartnerDocuments } from './data';
-import DemoBlock from './DemoBlock.astro';
+import ProductBlock from '@/components/ProductBlock.astro';
 import DemoLayout from './DemoLayout.astro';
 import Placeholder from './Placeholder.astro';
 
@@ -32,7 +32,7 @@ const colors = [
   <div class="wrap pt-10">
     <h1 class="mb-8">Компоненты</h1>
 
-    <DemoBlock title="Цвета">
+    <ProductBlock title="Цвета">
       <ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
         {
           colors.map(([name, value, className]) => (
@@ -45,27 +45,27 @@ const colors = [
         }
       </ul>
       <p class="mt-4 text-steel">accent-dark, line и zinc добавлены к токенам PRD: наведение, линии, цинк на схеме.</p>
-    </DemoBlock>
+    </ProductBlock>
 
-    <DemoBlock title="Текст">
+    <ProductBlock title="Текст">
       <p class="text-h1 font-semibold [font-stretch:85%]">Заголовок 1</p>
       <p class="mt-4 text-h2 font-semibold [font-stretch:85%]">Заголовок 2</p>
       <p class="mt-4 text-h3 font-semibold [font-stretch:85%]">Заголовок 3</p>
       <p class="mt-4 text-lead">Вводный текст: IBM Plex Sans, 19 px</p>
       <p class="mt-4">Основной текст: 16 px. Мельче не используем. №, °C, мкм, 1К и 2К.</p>
-    </DemoBlock>
+    </ProductBlock>
 
-    <DemoBlock title="Кнопки и ссылки">
+    <ProductBlock title="Кнопки и ссылки">
       <div class="flex flex-wrap items-center gap-4">
         <a href="#" class="btn btn-primary">Основная</a>
         <a href="#" class="btn btn-outline">Вторая</a>
         <a href="#" class="link">Ссылка</a>
       </div>
-    </DemoBlock>
+    </ProductBlock>
 
-    <DemoBlock title="Breadcrumbs">
+    <ProductBlock title="Breadcrumbs">
       <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog/' }]} current="Грунты" />
-    </DemoBlock>
+    </ProductBlock>
   </div>
 
   <Hero title="Hero: заголовок первого экрана" subtitle="Подзаголовок одной строкой">
@@ -75,7 +75,7 @@ const colors = [
   <FactStrip facts={demoFacts} />
 
   <div class="wrap">
-    <DemoBlock title="LayerPlate и CategoryCard">
+    <ProductBlock title="LayerPlate и CategoryCard">
       <div class="grid gap-6 md:grid-cols-2">
         <LayerPlate>
           <CategoryCard {...demoCategories.emali} layer="enamel" />
@@ -87,23 +87,22 @@ const colors = [
           </CategoryCard>
         </div>
       </div>
-    </DemoBlock>
+    </ProductBlock>
 
-    <DemoBlock title="FilterPanel и ProductCard">
+    <ProductBlock title="FilterPanel и ProductCard">
       <div class="grid gap-8 xl:grid-cols-[16rem_minmax(0,1fr)]">
         <FilterPanel groups={demoFilters} />
         <div class="grid content-start gap-6 md:grid-cols-2">
-          <ProductCard name="Грунт Индопраймер" summary="[Назначение одной строкой]" href="/ui/product/" components="[1K]" base="[Основа]" tdsHref="#">
+          <ProductCard name="Грунт Индопраймер" summary="[Назначение одной строкой]" href="/ui/product/" tags={["[1К]", "[Основа]"]} tdsHref="#">
             <Placeholder slot="media" label="Фото тары" />
           </ProductCard>
-          <ProductCard name="Индолак 50" summary="" href="#" components="" base="">
-            <Placeholder slot="media" label="Нет данных: блоки скрыты" />
+          <ProductCard name="Индолак 50" summary="" href="#" tags={[]}>
           </ProductCard>
         </div>
       </div>
-    </DemoBlock>
+    </ProductBlock>
 
-    <DemoBlock title="SpecTable">
+    <ProductBlock title="SpecTable">
       <SpecTable
         caption="Образец таблицы"
         columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
@@ -112,32 +111,32 @@ const colors = [
           ['[Показатель 2]', '00', '[ед.]', ''],
         ]}
       />
-    </DemoBlock>
+    </ProductBlock>
 
-    <DemoBlock title="DocumentList">
+    <ProductBlock title="DocumentList">
       <DocumentList documents={[...demoDocuments, ...demoPartnerDocuments]} />
-    </DemoBlock>
+    </ProductBlock>
 
-    <DemoBlock title="VideoFacade">
+    <ProductBlock title="VideoFacade">
       <div class="max-w-xl">
         <VideoFacade title="[Название ролика]" src="about:blank" credit="Видео: [владелец]">
           <Placeholder slot="poster" label="Обложка" />
         </VideoFacade>
       </div>
-    </DemoBlock>
+    </ProductBlock>
 
-    <DemoBlock title="CaseCard">
+    <ProductBlock title="CaseCard">
       <CaseCard title="[Объект]" client="[Клиент, с согласия]" task="[Задача]" system="[Система покрытия]">
         <Placeholder slot="media" label="Фото объекта" />
       </CaseCard>
-    </DemoBlock>
+    </ProductBlock>
 
-    <DemoBlock title="LeadForm" id="request">
+    <ProductBlock title="LeadForm" id="request">
       <LeadForm id="demo" />
       <h3 class="mt-12 mb-4">Ошибка</h3>
       <LeadForm id="demo-error" state="error" />
       <h3 class="mt-12 mb-4">Успех</h3>
       <LeadForm id="demo-success" state="success" />
-    </DemoBlock>
+    </ProductBlock>
   </div>
 </DemoLayout>

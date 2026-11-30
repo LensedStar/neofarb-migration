@@ -1,0 +1,235 @@
+---
+import { Picture } from 'astro:assets';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { categoryUrl, componentsLabel, getCategories, getProducts, productUrl, tdsHref, type Product } from '@/lib/catalog';
+import { productDocuments } from '@/lib/documents';
+import Breadcrumbs from './Breadcrumbs.astro';
+import DocumentList from './DocumentList.astro';
+import ProductBlock from './ProductBlock.astro';
+import RequestSection from './RequestSection.astro';
+import SpecTable from './SpecTable.astro';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const { data } = product;
+const category = (await getCategories()).find((item) => item.id === data.category);
+const categoryName = category?.data.name ?? '';
+const all = await getProducts();
+const nextCoats = data.nextCoats.flatMap((ref) => all.find((item) => item.id === ref.id) ?? []);
+const documents = productDocuments(product);
+const tds = tdsHref(product);
+const image = data.images[0];
+
+const facts = [
+  ['Бренд', data.brand],
+  ['Компоненты', componentsLabel(data.components)],
+  ['Основа', data.base],
+].filter(([, value]) => value);
+const thinner = [data.thinner.name, data.thinner.percent].filter(Boolean).join(', ');
+
+// Именно boolean: число 0 Astro напечатал бы на странице.
+const any = (...values: (string | unknown[])[]) => values.some((value) => value.length > 0);
+const has = {
+  description: any(data.description, data.properties),
+  surface: any(data.substrates, data.surfacePrep, data.conditions),
+  application: any(thinner, data.hardeners, data.thickness, data.application, data.drying),
+  packaging: any(data.packaging, data.storage),
+};
+
+const breadcrumbs = [
+  { label: 'Главная', href: '/' },
+  { label: 'Каталог', href: '/catalog/' },
+  { label: categoryName, href: categoryUrl(data.category) },
+];
+const title = `${data.name} — ${categoryName}, ${data.brand} — «Неофарб»`;
+const description =
+  data.summary || `${data.name}, ${data.brand}, категория «${categoryName}». Характеристики, документы и заявка в ЧП «Неофарб».`;
+---
+
+<PageLayout title={title} description={description}>
+  <div class="bg-surface">
+    <div class="wrap pt-4"><Breadcrumbs items={breadcrumbs} current={data.name} /></div>
+    <div class:list={['wrap grid gap-8 pt-6 pb-12', image && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16']}>
+      <div>
+        <h1>{data.name}</h1>
+        {data.summary && <p class="mt-4 max-w-[50ch] text-lead">{data.summary}</p>}
+        <dl class="mt-6 grid border-t border-line md:max-w-md">
+          {
+            facts.map(([term, value]) => (
+              <div class="flex justify-between gap-6 border-b border-line py-2">
+                <dt class="text-steel">{term}</dt>
+                <dd class="font-semibold">{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="mt-8 flex flex-col gap-3 md:flex-row">
+          <a href="#request" class="btn btn-primary">Запросить КП</a>
+          {tds && <a href={tds} class="btn btn-outline">Скачать TDS</a>}
+        </div>
+      </div>
+      {
+        image && (
+          <Picture
+            src={image.file}
+            alt={image.alt}
+            formats={['avif', 'webp']}
+            widths={[400, 800, 1200]}
+            sizes="(width >= 80rem) 32rem, 92vw"
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-[4/3] w-full object-contain"
+          />
+        )
+      }
+    </div>
+  </div>
+
+  <div class="wrap">
+    {
+      has.description && (
+        <ProductBlock title="Описание и свойства">
+          {/* Переносы строк сохраняем как в TDS. */}
+          {data.description && <p class="max-w-[70ch] whitespace-pre-line">{data.description}</p>}
+          {data.properties.length > 0 && (
+            <ul class="mt-4 list-disc space-y-1 pl-5 first:mt-0">
+              {data.properties.map((item) => <li>{item}</li>)}
+            </ul>
+          )}
+        </ProductBlock>
+      )
+    }
+    {
+      data.specs.length > 0 && (
+        <ProductBlock title="Технические показатели">
+          <SpecTable
+            caption="Технические показатели"
+            columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
+            rows={data.specs.map((row) => [row.name, row.value, row.unit, row.standard])}
+          />
+        </ProductBlock>
+      )
+    }
+    {
+      has.surface && (
+        <ProductBlock title="Подготовка поверхности и условия">
+          {data.substrates.length > 0 && (
+            <>
+              <h3 class="mb-2">Подложки</h3>
+              <ul class="mb-6 list-disc space-y-1 pl-5">
+                {data.substrates.map((item) => <li>{item}</li>)}
+              </ul>
+            </>
+          )}
+          {data.surfacePrep.length > 0 && (
+            <>
+              <h3 class="mb-2">Подготовка</h3>
+              <ul class="mb-6 list-disc space-y-1 pl-5">
+                {data.surfacePrep.map((item) => <li>{item}</li>)}
+              </ul>
+            </>
+          )}
+          {data.conditions && (
+            <>
+              <h3 class="mb-2">Условия</h3>
+              <p class="max-w-[70ch] whitespace-pre-line">{data.conditions}</p>
+            </>
+          )}
+        </ProductBlock>
+      )
+    }
+    {
+      has.application && (
+        <ProductBlock title="Нанесение">
+          <div class="space-y-8">
+            {(thinner || data.hardeners.length > 0) && (
+              <dl class="grid gap-x-8 gap-y-3 md:grid-cols-2">
+                {thinner && (
+                  <div>
+                    <dt class="text-steel">Разбавитель</dt>
+                    <dd>{thinner}</dd>
+                  </div>
+                )}
+                {data.hardeners.length > 0 && (
+                  <div>
+                    <dt class="text-steel">Отвердитель</dt>
+                    {data.hardeners.map((item) => <dd>{item}</dd>)}
+                  </div>
+                )}
+              </dl>
+            )}
+            {data.thickness.length > 0 && (
+              <div>
+                <h3 class="mb-2">Толщина и расход</h3>
+                <SpecTable
+                  caption="Толщина и расход"
+                  columns={['Мокрый слой, мкм', 'Сухой слой, мкм', 'Расход', 'Единица']}
+                  rows={data.thickness.map((row) => [row.wetUm, row.dryUm, row.coverage, row.unit])}
+                />
+              </div>
+            )}
+            {data.application.length > 0 && (
+              <div>
+                <h3 class="mb-2">Способы нанесения</h3>
+                <SpecTable
+                  caption="Способы нанесения"
+                  columns={['Способ', 'Давление', 'Сопло', 'Слои']}
+                  rows={data.application.map((row) => [row.method, row.pressure, row.nozzle, row.coats])}
+                />
+              </div>
+            )}
+            {data.drying.length > 0 && (
+              <div>
+                <h3 class="mb-2">Сушка</h3>
+                <SpecTable
+                  caption="Сушка"
+                  columns={['Температура, °C', 'От пыли', 'На отлип', 'До перемещения']}
+                  rows={data.drying.map((row) => [row.tempC, row.dustFree, row.tackFree, row.handling])}
+                />
+              </div>
+            )}
+          </div>
+        </ProductBlock>
+      )
+    }
+    {
+      nextCoats.length > 0 && (
+        <ProductBlock title="Система покрытий">
+          <p class="mb-3">Совместимые и последующие материалы:</p>
+          <ul class="space-y-1">
+            {nextCoats.map((item) => (
+              <li>
+                <a href={productUrl(item)} class="link inline-block py-1">
+                  {item.data.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </ProductBlock>
+      )
+    }
+    {
+      has.packaging && (
+        <ProductBlock title="Фасовка и хранение">
+          {data.packaging.length > 0 && (
+            <ul class="mb-4 list-disc space-y-1 pl-5">
+              {data.packaging.map((item) => <li>{item}</li>)}
+            </ul>
+          )}
+          {data.storage && <p class="max-w-[70ch] whitespace-pre-line">{data.storage}</p>}
+        </ProductBlock>
+      )
+    }
+    {
+      documents.length > 0 && (
+        <ProductBlock title="Документы" id="documents">
+          <DocumentList documents={documents} />
+        </ProductBlock>
+      )
+    }
+  </div>
+  <RequestSection product={data.name} />
+</PageLayout>

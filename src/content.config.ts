@@ -92,7 +92,6 @@ const categories = defineCollection({
   schema: z.strictObject({
     name: required,
     order: z.int().positive(),
-    path: z.string().regex(/^\/(?:[a-z0-9-]+\/)+$/, 'Путь начинается и заканчивается на /'),
     // Для 301-редиректа на боевом сервере.
     oldPath: z.union([z.literal(''), z.string().regex(/^\/page\d+\.html$/)]),
   }),

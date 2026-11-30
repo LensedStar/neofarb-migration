@@ -1,0 +1,13 @@
+---
+import CatalogPage from '@/components/CatalogPage.astro';
+import { CATEGORY_IDS } from '@/lib/categories';
+
+// У NEOZRC свой раздел: /neozrc/.
+export function getStaticPaths() {
+  return CATEGORY_IDS.filter((id) => id !== 'neozrc').map((category) => ({ params: { category } }));
+}
+
+const { category } = Astro.params;
+---
+
+<CatalogPage category={category} />

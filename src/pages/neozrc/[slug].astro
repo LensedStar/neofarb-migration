@@ -1,0 +1,12 @@
+---
+import ProductPage from '@/components/ProductPage.astro';
+import { getProducts } from '@/lib/catalog';
+
+export async function getStaticPaths() {
+  return (await getProducts('neozrc')).map((product) => ({ params: { slug: product.id }, props: { product } }));
+}
+
+const { product } = Astro.props;
+---
+
+<ProductPage product={product} />

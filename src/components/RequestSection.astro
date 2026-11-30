@@ -1,0 +1,18 @@
+---
+import LeadForm from './LeadForm.astro';
+
+interface Props {
+  product?: string;
+}
+
+const { product } = Astro.props;
+---
+
+<section class="section bg-surface" id="request">
+  <div class="wrap">
+    <div class="max-w-4xl">
+      <h2 class="mb-8">Запросить КП</h2>
+      <LeadForm id="request-form" product={product} />
+    </div>
+  </div>
+</section>

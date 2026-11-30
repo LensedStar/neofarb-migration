@@ -1,50 +1,16 @@
 // Критерий T1: неверный файл ломает сборку. Каждый случай — настоящая `astro build` в копии проекта.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
+import { createSandbox, root } from './helpers.mjs';
 
-const root = resolve(import.meta.dirname, '..');
-// Внутри проекта, чтобы пакеты находились в его node_modules.
-const sandbox = join(root, '.content-test');
-const astroBin = join(root, 'node_modules/astro', JSON.parse(readFileSync(join(root, 'node_modules/astro/package.json'), 'utf8')).bin.astro);
+const { build, clean } = createSandbox('content');
 const product = readFileSync(join(root, 'tests/fixtures/product.yaml'), 'utf8');
-
-const clean = () => rmSync(sandbox, { recursive: true, force: true, maxRetries: 5 });
 
 function swap(source, from, to) {
   assert.ok(source.includes(from), `в образце нет «${from}»`);
   return source.replace(from, to);
-}
-
-let counter = 0;
-async function build(files) {
-  const dir = join(sandbox, String(counter++));
-  mkdirSync(dir, { recursive: true });
-  for (const name of ['src', 'public', 'astro.config.mjs', 'tsconfig.json', 'package.json']) {
-    cpSync(join(root, name), join(dir, name), { recursive: true });
-  }
-  for (const [name, content] of Object.entries(files)) {
-    const path = join(dir, name);
-    if (content === null) {
-      rmSync(path);
-    } else {
-      mkdirSync(join(path, '..'), { recursive: true });
-      writeFileSync(path, content);
-    }
-  }
-  return new Promise((done, fail) => {
-    const child = spawn(process.execPath, [astroBin, 'build'], {
-      cwd: dir,
-      env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0', ASTRO_TELEMETRY_DISABLED: '1' },
-    });
-    let output = '';
-    child.stdout.on('data', (chunk) => (output += chunk));
-    child.stderr.on('data', (chunk) => (output += chunk));
-    child.on('error', fail);
-    child.on('close', (code) => done({ code, output }));
-  });
 }
 
 const PRODUCT = 'src/content/products/test-product.yaml';

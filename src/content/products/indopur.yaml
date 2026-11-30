@@ -1,0 +1,26 @@
+# Из инвентаря PRD. Остальное — из TDS, задача T3.
+slug: indopur
+name: "Индопур" # TODO: сверить с TDS
+brand: INDOCOAT
+category: emali
+summary: "" # TODO
+description: "" # TODO
+components: "" # TODO
+base: "" # TODO
+substrates: [] # TODO
+properties: [] # TODO
+specs: [] # TODO
+surfacePrep: [] # TODO
+conditions: "" # TODO
+thinner: {} # TODO
+hardeners: [] # TODO
+thickness: [] # TODO
+application: [] # TODO
+drying: [] # TODO
+nextCoats: [] # TODO
+packaging: [] # TODO
+storage: "" # TODO
+images: [] # TODO
+videos: [] # TODO
+documents: [] # TODO
+sourceDriveId: "1UZyaAea9BE2k-btHbe0dpFfgddLEINp9"

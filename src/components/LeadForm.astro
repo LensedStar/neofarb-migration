@@ -76,6 +76,18 @@ const errorProps = (name: string) =>
       <button type="submit" class="btn btn-primary md:col-span-2 md:justify-self-start">
         Отправить заявку
       </button>
+      <p role="status" class="font-semibold md:col-span-2" data-form-status />
     </form>
   )
 }
+
+<script>
+  // TODO T7: заменить отправкой на сервер. Пока данные никуда не уходят.
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-lead-form]')) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const status = form.querySelector('[data-form-status]');
+      if (status) status.textContent = 'Форма ещё не подключена. Заявка не отправлена.';
+    });
+  }
+</script>

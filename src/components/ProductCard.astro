@@ -3,18 +3,17 @@ interface Props {
   name: string;
   summary: string;
   href: string;
-  components: string;
-  base: string;
+  /** Метки: 1К/2К, основа. */
+  tags: string[];
   tdsHref?: string;
 }
 
-const { name, summary, href, components, base, tdsHref } = Astro.props;
-// В данных 1K/2K латиницей, на странице — кириллицей.
-const tags = [components.replace('K', 'К'), base].filter(Boolean);
+const { name, summary, href, tags, tdsHref } = Astro.props;
+const media = await Astro.slots.render('media');
 ---
 
-<article class="flex flex-col border border-line bg-white">
-  <div class="relative aspect-[4/3] bg-surface"><slot name="media" /></div>
+<article class="flex h-full flex-col border border-line bg-white">
+  {media?.trim() && <div class="relative aspect-[4/3] bg-surface" set:html={media} />}
   <div class="flex grow flex-col p-5">
     <h3><a href={href} class="underline-offset-4 hover:underline">{name}</a></h3>
     {summary && <p class="mt-2 text-steel">{summary}</p>}

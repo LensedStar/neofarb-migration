@@ -1,0 +1,27 @@
+# Из инвентаря PRD. Остальное — из TDS, задача T3.
+# TODO: разделить на позиции
+slug: additives
+name: "Прочие материалы и добавки" # TODO: сверить с TDS
+brand: INDOCOAT
+category: vspomogatelnye
+summary: "" # TODO
+description: "" # TODO
+components: "" # TODO
+base: "" # TODO
+substrates: [] # TODO
+properties: [] # TODO
+specs: [] # TODO
+surfacePrep: [] # TODO
+conditions: "" # TODO
+thinner: {} # TODO
+hardeners: [] # TODO
+thickness: [] # TODO
+application: [] # TODO
+drying: [] # TODO
+nextCoats: [] # TODO
+packaging: [] # TODO
+storage: "" # TODO
+images: [] # TODO
+videos: [] # TODO
+documents: [] # TODO
+sourceDriveId: "16FNpo2vPfCt_CyiNR5FLA-9BVEO78iHo"

@@ -4,9 +4,10 @@ import type { Contacts } from '@/lib/types';
 
 interface Props {
   contacts: Contacts;
+  requestHref: string;
 }
 
-const { contacts } = Astro.props;
+const { contacts, requestHref } = Astro.props;
 const phone = contacts.phones.find((item) => item.main);
 const menu = [
   { href: '/catalog/', label: 'Каталог' },
@@ -59,7 +60,7 @@ const menu = [
           </a>
         )
       }
-      <a href="#request" class="btn btn-primary px-3 md:px-5">Запросить КП</a>
+      <a href={requestHref} class="btn btn-primary px-3 md:px-5">Запросить КП</a>
       <button type="button" popovertarget="menu" class="btn -mr-3 px-3 xl:hidden">Меню</button>
     </div>
   </div>

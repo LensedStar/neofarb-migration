@@ -1,0 +1,27 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  images: { file: ImageMetadata; alt: string }[];
+}
+
+const { images } = Astro.props;
+---
+
+{
+  images.length > 0 && (
+    <div class="mt-6 grid gap-6 md:grid-cols-2">
+      {images.map((image) => (
+        <Picture
+          src={image.file}
+          alt={image.alt}
+          formats={['avif', 'webp']}
+          widths={[400, 800]}
+          sizes="(width >= 80rem) 28rem, (width >= 48rem) 45vw, 92vw"
+          class="aspect-[4/3] w-full object-cover"
+        />
+      ))}
+    </div>
+  )
+}

@@ -29,5 +29,11 @@ export async function assertContentIntegrity(): Promise<void> {
     problems.push(`contacts: нужен один файл main.yaml, найдены ${contacts.join(', ') || '—'}`);
   }
 
+  const pages = await getCollection('pages');
+  for (const id of ['home', 'neozrc', 'about']) {
+    if (pages.find((page) => page.id === id)?.data.page !== id) problems.push(`pages: нет файла ${id}.yaml с page: ${id}`);
+  }
+  if (!(await getCollection('legal')).some((entry) => entry.id === 'privacy')) problems.push('legal: нет файла privacy.md');
+
   if (problems.length > 0) throw new Error(`Ошибки в контенте:\n- ${problems.join('\n- ')}`);
 }

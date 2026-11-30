@@ -1,6 +1,92 @@
 ---
-// Список составов. Сравнение, видео и примеры систем — задача T5.
-import CatalogPage from '@/components/CatalogPage.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import FactStrip from '@/components/FactStrip.astro';
+import NeozrcComparison from '@/components/NeozrcComparison.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import SideBlock from '@/components/SideBlock.astro';
+import VideoList from '@/components/VideoList.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { componentsLabel, getProducts, productUrl, tdsHref } from '@/lib/catalog';
+import { getPage, getVideos } from '@/lib/pages';
+
+const page = await getPage('neozrc');
+const products = await getProducts('neozrc');
+const videos = await getVideos('neozrc');
 ---
 
-<CatalogPage category="neozrc" />
+<PageLayout
+  title="NEOZRC: цинконаполненные составы — «Неофарб»"
+  description="Составы NEOZRC AC, ES и Shine AC производства ЧП «Неофарб»: назначение, сравнение, документы и заявка."
+>
+  <div class="bg-surface">
+    <div class="wrap pt-4 pb-12">
+      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog/' }]} current="NEOZRC" />
+      <h1 class="mt-4">NEOZRC</h1>
+      <p class="mt-4 max-w-[70ch] text-lead">{page.intro}</p>
+      <a href="#request" class="btn btn-primary mt-8">Запросить КП</a>
+    </div>
+  </div>
+  <FactStrip facts={page.facts} label="Показатели составов" />
+
+  <div class="wrap">
+    {
+      page.coldGalvanizing && (
+        <SideBlock title="Что такое холодное цинкование">
+          <p class="max-w-[70ch] whitespace-pre-line">{page.coldGalvanizing}</p>
+        </SideBlock>
+      )
+    }
+    <SideBlock title="Составы и сравнение">
+      <div class="grid gap-6 md:grid-cols-3">
+        {
+          products.map((product) => (
+            <ProductCard
+              name={product.data.name}
+              summary={product.data.summary}
+              href={productUrl(product)}
+              tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
+              tdsHref={tdsHref(product)}
+            />
+          ))
+        }
+      </div>
+      <NeozrcComparison />
+    </SideBlock>
+    {
+      page.systems.length > 0 && (
+        <SideBlock title="Примеры систем">
+          <div class="grid gap-6 md:grid-cols-2">
+            {page.systems.map((system) => (
+              <div>
+                <h3 class="mb-2">{system.title}</h3>
+                <ol class="list-decimal space-y-1 pl-5">
+                  {system.layers.map((layer) => (
+                    <li>{layer}</li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </SideBlock>
+      )
+    }
+    {
+      videos.length > 0 && (
+        <SideBlock title="Видео">
+          <VideoList videos={videos} />
+        </SideBlock>
+      )
+    }
+    {
+      page.limitations.length > 0 && (
+        <SideBlock title="Ограничения применения">
+          <ul class="list-disc space-y-1 pl-5">
+            {page.limitations.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </SideBlock>
+      )
+    }
+  </div>
+</PageLayout>

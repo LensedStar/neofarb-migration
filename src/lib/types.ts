@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
+import type { CatalogItem } from './catalog-filter';
 
 export type Contacts = CollectionEntry<'contacts'>['data'];
 
@@ -9,6 +10,8 @@ export interface DocumentItem {
   version?: string;
   date?: Date | null;
   issuedTo?: string;
+  /** Данные для поиска и фильтра. */
+  filter?: CatalogItem;
 }
 
 export interface FilterGroup {

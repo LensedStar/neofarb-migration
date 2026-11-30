@@ -1,0 +1,55 @@
+---
+import { getEntry, render } from 'astro:content';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { formatDate } from '@/lib/format';
+
+const entry = await getEntry('legal', 'privacy');
+if (!entry) throw new Error('legal: нет файла privacy.md');
+const { Content } = await render(entry);
+const hasText = Boolean(entry.body?.trim());
+---
+
+<PageLayout
+  title="Политика обработки данных — «Неофарб»"
+  description="Политика ЧП «Неофарб» в отношении обработки персональных данных."
+  request="none"
+>
+  <div class="wrap pt-4 pb-16">
+    <Breadcrumbs items={[{ label: 'Главная', href: '/' }]} current="Политика обработки данных" />
+    <h1 class="mt-4">Политика обработки данных</h1>
+    {
+      hasText ? (
+        <div class="text mt-8 max-w-[70ch]">
+          {entry.data.date && <p class="text-steel">Редакция от {formatDate(entry.data.date)}</p>}
+          <Content />
+        </div>
+      ) : (
+        <p class="mt-8 max-w-[60ch] text-lead">Текст политики готовится.</p>
+      )
+    }
+  </div>
+</PageLayout>
+
+<style>
+  .text :global(h2) {
+    margin-top: 2rem;
+    font-size: var(--text-h3);
+  }
+
+  .text :global(p),
+  .text :global(ul),
+  .text :global(ol) {
+    margin-top: 1rem;
+  }
+
+  .text :global(ul) {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .text :global(ol) {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+</style>

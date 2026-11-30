@@ -1,5 +1,5 @@
 ---
-// Логика — в CatalogList.astro. Без JavaScript панель скрыта, виден весь список.
+// Логика — в FilterLayout.astro. Без JavaScript панель скрыта, виден весь список.
 import type { FilterGroup } from '@/lib/types';
 
 interface Props {
@@ -21,7 +21,7 @@ const groups = Astro.props.groups.filter((group) => group.options.length > 0);
   <button type="button" popovertarget="filters" class="btn btn-outline w-full xl:hidden">Фильтры и поиск</button>
 
   <div id="filters" popover class="filters bg-white text-graphite">
-    <form method="get" class="flex min-h-full flex-col" aria-label="Фильтры каталога" autocomplete="off" data-filter-form>
+    <form method="get" class="flex min-h-full flex-col" aria-label="Фильтры" autocomplete="off" data-filter-form>
       <div class="flex items-center justify-between border-b border-line p-4 xl:hidden">
         <span class="text-h3 font-semibold">Фильтры</span>
         <button type="button" popovertarget="filters" popovertargetaction="hide" class="btn -mr-3 px-3">Закрыть</button>

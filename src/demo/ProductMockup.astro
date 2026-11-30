@@ -5,7 +5,7 @@ import LeadForm from '@/components/LeadForm.astro';
 import SpecTable from '@/components/SpecTable.astro';
 import { demoDocuments } from './data';
 import DemoLayout from './DemoLayout.astro';
-import ProductBlock from '@/components/ProductBlock.astro';
+import SideBlock from '@/components/SideBlock.astro';
 import Placeholder from './Placeholder.astro';
 
 // Название, бренд и категория — из PRD. Остальное появится после переноса TDS (T3).
@@ -53,32 +53,32 @@ const facts = [
   </div>
 
   <div class="wrap">
-    <ProductBlock title="Описание и свойства">
+    <SideBlock title="Описание и свойства">
       <p class="max-w-[70ch]">[Область применения: текст из TDS дословно]</p>
       <ul class="mt-4 list-disc space-y-1 pl-5">
         <li>[Свойство покрытия]</li>
         <li>[Свойство покрытия]</li>
         <li>[Свойство покрытия]</li>
       </ul>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Технические показатели">
+    <SideBlock title="Технические показатели">
       <SpecTable
         caption="Технические показатели"
         columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
         rows={Array.from({ length: 6 }, (_, index) => [`[Показатель ${index + 1}]`, '00–00', '[ед.]', '[Стандарт]'])}
       />
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Подготовка поверхности и условия">
+    <SideBlock title="Подготовка поверхности и условия">
       <ul class="list-disc space-y-1 pl-5">
         <li>[Подложка]: [степень очистки]</li>
         <li>[Подложка]: [степень очистки]</li>
       </ul>
       <p class="mt-4">[Температура и влажность]</p>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Нанесение">
+    <SideBlock title="Нанесение">
       <dl class="grid gap-x-8 gap-y-3 md:grid-cols-2">
         <div><dt class="text-steel">Разбавитель</dt><dd>[Название], 00–00 %</dd></div>
         <div><dt class="text-steel">Отвердитель</dt><dd>[Название]</dd></div>
@@ -107,27 +107,27 @@ const facts = [
           ['00 °C', '00', '00', '00'],
         ]}
       />
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Система покрытий">
+    <SideBlock title="Система покрытий">
       <p class="mb-3">Можно наносить следом:</p>
       <ul class="space-y-1">
         <li><a href="#" class="link inline-block py-1">[Продукт 1]</a></li>
         <li><a href="#" class="link inline-block py-1">[Продукт 2]</a></li>
       </ul>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Фасовка и хранение">
+    <SideBlock title="Фасовка и хранение">
       <p>[Тара и объём]</p>
       <p class="mt-2">[Условия и гарантийный срок]</p>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Документы" id="documents">
+    <SideBlock title="Документы" id="documents">
       <DocumentList documents={demoDocuments} />
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Запросить КП" id="request">
+    <SideBlock title="Запросить КП" id="request">
       <LeadForm id="product" product={name} />
-    </ProductBlock>
+    </SideBlock>
   </div>
 </DemoLayout>

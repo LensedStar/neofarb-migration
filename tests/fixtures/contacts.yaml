@@ -1,0 +1,10 @@
+# Образец для тестов схемы контактов.
+phones: []
+emails: []
+office: { address: "", hours: "", mapUrl: "" }
+warehouse: { address: "", hours: "", mapUrl: "" }
+legal:
+  name: "Тест"
+  unp: ""
+  address: ""
+  bank: ""

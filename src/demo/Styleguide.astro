@@ -12,7 +12,7 @@ import ProductCard from '@/components/ProductCard.astro';
 import SpecTable from '@/components/SpecTable.astro';
 import VideoFacade from '@/components/VideoFacade.astro';
 import { demoCategories, demoDocuments, demoFacts, demoFilters, demoPartnerDocuments } from './data';
-import ProductBlock from '@/components/ProductBlock.astro';
+import SideBlock from '@/components/SideBlock.astro';
 import DemoLayout from './DemoLayout.astro';
 import Placeholder from './Placeholder.astro';
 
@@ -32,7 +32,7 @@ const colors = [
   <div class="wrap pt-10">
     <h1 class="mb-8">Компоненты</h1>
 
-    <ProductBlock title="Цвета">
+    <SideBlock title="Цвета">
       <ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
         {
           colors.map(([name, value, className]) => (
@@ -45,27 +45,27 @@ const colors = [
         }
       </ul>
       <p class="mt-4 text-steel">accent-dark, line и zinc добавлены к токенам PRD: наведение, линии, цинк на схеме.</p>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Текст">
+    <SideBlock title="Текст">
       <p class="text-h1 font-semibold [font-stretch:85%]">Заголовок 1</p>
       <p class="mt-4 text-h2 font-semibold [font-stretch:85%]">Заголовок 2</p>
       <p class="mt-4 text-h3 font-semibold [font-stretch:85%]">Заголовок 3</p>
       <p class="mt-4 text-lead">Вводный текст: IBM Plex Sans, 19 px</p>
       <p class="mt-4">Основной текст: 16 px. Мельче не используем. №, °C, мкм, 1К и 2К.</p>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Кнопки и ссылки">
+    <SideBlock title="Кнопки и ссылки">
       <div class="flex flex-wrap items-center gap-4">
         <a href="#" class="btn btn-primary">Основная</a>
         <a href="#" class="btn btn-outline">Вторая</a>
         <a href="#" class="link">Ссылка</a>
       </div>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="Breadcrumbs">
+    <SideBlock title="Breadcrumbs">
       <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog/' }]} current="Грунты" />
-    </ProductBlock>
+    </SideBlock>
   </div>
 
   <Hero title="Hero: заголовок первого экрана" subtitle="Подзаголовок одной строкой">
@@ -75,7 +75,7 @@ const colors = [
   <FactStrip facts={demoFacts} />
 
   <div class="wrap">
-    <ProductBlock title="LayerPlate и CategoryCard">
+    <SideBlock title="LayerPlate и CategoryCard">
       <div class="grid gap-6 md:grid-cols-2">
         <LayerPlate>
           <CategoryCard {...demoCategories.emali} layer="enamel" />
@@ -87,9 +87,9 @@ const colors = [
           </CategoryCard>
         </div>
       </div>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="FilterPanel и ProductCard">
+    <SideBlock title="FilterPanel и ProductCard">
       <div class="grid gap-8 xl:grid-cols-[16rem_minmax(0,1fr)]">
         <FilterPanel groups={demoFilters} />
         <div class="grid content-start gap-6 md:grid-cols-2">
@@ -100,9 +100,9 @@ const colors = [
           </ProductCard>
         </div>
       </div>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="SpecTable">
+    <SideBlock title="SpecTable">
       <SpecTable
         caption="Образец таблицы"
         columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
@@ -111,32 +111,32 @@ const colors = [
           ['[Показатель 2]', '00', '[ед.]', ''],
         ]}
       />
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="DocumentList">
+    <SideBlock title="DocumentList">
       <DocumentList documents={[...demoDocuments, ...demoPartnerDocuments]} />
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="VideoFacade">
+    <SideBlock title="VideoFacade">
       <div class="max-w-xl">
         <VideoFacade title="[Название ролика]" src="about:blank" credit="Видео: [владелец]">
           <Placeholder slot="poster" label="Обложка" />
         </VideoFacade>
       </div>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="CaseCard">
+    <SideBlock title="CaseCard">
       <CaseCard title="[Объект]" client="[Клиент, с согласия]" task="[Задача]" system="[Система покрытия]">
         <Placeholder slot="media" label="Фото объекта" />
       </CaseCard>
-    </ProductBlock>
+    </SideBlock>
 
-    <ProductBlock title="LeadForm" id="request">
+    <SideBlock title="LeadForm" id="request">
       <LeadForm id="demo" />
       <h3 class="mt-12 mb-4">Ошибка</h3>
       <LeadForm id="demo-error" state="error" />
       <h3 class="mt-12 mb-4">Успех</h3>
       <LeadForm id="demo-success" state="success" />
-    </ProductBlock>
+    </SideBlock>
   </div>
 </DemoLayout>

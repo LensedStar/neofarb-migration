@@ -1,9 +1,8 @@
 ---
 import { Picture } from 'astro:assets';
 import { catalogItem, componentsLabel, productUrl, tdsHref, type Product } from '@/lib/catalog';
-import { plural } from '@/lib/format';
 import type { FilterGroup } from '@/lib/types';
-import FilterPanel from './FilterPanel.astro';
+import FilterLayout from './FilterLayout.astro';
 import ProductCard from './ProductCard.astro';
 
 interface Props {
@@ -14,120 +13,38 @@ interface Props {
 const { products, groups } = Astro.props;
 ---
 
-<div class="grid gap-8 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-12">
-  <FilterPanel groups={groups} />
-  <div>
-    <h2 class="sr-only">Продукты</h2>
-    <p role="status" class="mb-4 text-steel" data-filter-status>
-      {plural(products.length, 'продукт', 'продукта', 'продуктов')}
-    </p>
-    <ul class="grid gap-6 md:grid-cols-2 xl:grid-cols-3" data-catalog>
-      {
-        products.map((product) => (
-          <li data-item={JSON.stringify(catalogItem(product))}>
-            <ProductCard
-              name={product.data.name}
-              summary={product.data.summary}
-              href={productUrl(product)}
-              tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
-              tdsHref={tdsHref(product)}
-            >
-              {product.data.images[0] && (
-                <Picture
-                  slot="media"
-                  src={product.data.images[0].file}
-                  alt={product.data.images[0].alt}
-                  formats={['avif', 'webp']}
-                  widths={[320, 640]}
-                  sizes="(width >= 80rem) 18rem, (width >= 48rem) 45vw, 92vw"
-                  class="absolute inset-0 size-full object-contain"
-                />
-              )}
-            </ProductCard>
-          </li>
-        ))
-      }
-    </ul>
-    <div hidden class="border-l-4 border-graphite bg-surface p-6" data-filter-empty>
-      <p class="text-h3 font-semibold">По этим условиям продуктов нет</p>
-      <p class="mt-2">Снимите часть фильтров или <a href="#request" class="link">отправьте заявку на подбор</a>.</p>
-    </div>
-  </div>
-</div>
-
-<script>
-  import { matches, type CatalogItem } from '@/lib/catalog-filter';
-  import { plural } from '@/lib/format';
-
-  const form = document.querySelector<HTMLFormElement>('[data-filter-form]');
-  const list = document.querySelector('[data-catalog]');
-
-  if (form && list) {
-    const status = document.querySelector('[data-filter-status]');
-    const count = document.querySelector('[data-filter-count]');
-    const empty = document.querySelector<HTMLElement>('[data-filter-empty]');
-    const search = form.elements.namedItem('q') as HTMLInputElement;
-    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
-    const items = [...list.querySelectorAll<HTMLElement>('[data-item]')].map((element) => ({
-      element,
-      item: JSON.parse(element.dataset.item ?? '') as CatalogItem,
-    }));
-
-    const readUrl = () => {
-      const params = new URLSearchParams(location.search);
-      search.value = params.get('q') ?? '';
-      for (const box of boxes) box.checked = params.getAll(box.name).includes(box.value);
-    };
-
-    const writeUrl = () => {
-      const params = new URLSearchParams();
-      if (search.value.trim()) params.set('q', search.value.trim());
-      for (const box of boxes) if (box.checked) params.append(box.name, box.value);
-      const query = params.toString();
-      history.replaceState(null, '', query ? `?${query}` : location.pathname);
-    };
-
-    const apply = () => {
-      const groups: Record<string, string[]> = {};
-      for (const box of boxes) if (box.checked) (groups[box.name] ??= []).push(box.value);
-
-      let found = 0;
-      for (const { element, item } of items) {
-        element.hidden = !matches(item, { q: search.value, groups });
-        if (!element.hidden) found += 1;
-      }
-      const text = plural(found, 'продукт', 'продукта', 'продуктов');
-      if (status) status.textContent = text;
-      if (count) count.textContent = ` (${found})`;
-      if (empty) empty.hidden = found > 0;
-    };
-
-    // Адрес при вводе обновляем с паузой: браузеры ограничивают частоту replaceState.
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    form.addEventListener('input', () => {
-      apply();
-      clearTimeout(timer);
-      timer = setTimeout(writeUrl, 250);
-    });
-    form.addEventListener('change', () => {
-      clearTimeout(timer);
-      writeUrl();
-    });
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const panel = document.getElementById('filters');
-      if (panel?.matches(':popover-open')) panel.hidePopover();
-    });
-    form.addEventListener('reset', () => {
-      clearTimeout(timer);
-      // Поля очищаются после события.
-      setTimeout(() => {
-        apply();
-        writeUrl();
-      });
-    });
-
-    readUrl();
-    apply();
-  }
-</script>
+<FilterLayout
+  groups={groups}
+  total={products.length}
+  forms={['продукт', 'продукта', 'продуктов']}
+  title="Продукты"
+  empty="По этим условиям продуктов нет"
+>
+  <ul class="grid gap-6 md:grid-cols-2 xl:grid-cols-3" data-filter-list>
+    {
+      products.map((product) => (
+        <li data-item={JSON.stringify(catalogItem(product))}>
+          <ProductCard
+            name={product.data.name}
+            summary={product.data.summary}
+            href={productUrl(product)}
+            tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
+            tdsHref={tdsHref(product)}
+          >
+            {product.data.images[0] && (
+              <Picture
+                slot="media"
+                src={product.data.images[0].file}
+                alt={product.data.images[0].alt}
+                formats={['avif', 'webp']}
+                widths={[320, 640]}
+                sizes="(width >= 80rem) 18rem, (width >= 48rem) 45vw, 92vw"
+                class="absolute inset-0 size-full object-contain"
+              />
+            )}
+          </ProductCard>
+        </li>
+      ))
+    }
+  </ul>
+</FilterLayout>

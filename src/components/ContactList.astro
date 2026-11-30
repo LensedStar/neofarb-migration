@@ -1,0 +1,33 @@
+---
+import { formatPhone } from '@/lib/format';
+import type { Contacts } from '@/lib/types';
+
+interface Props {
+  contacts: Contacts;
+}
+
+const { phones, emails } = Astro.props.contacts;
+---
+
+<ul class="space-y-4">
+  {
+    phones.map((phone) => (
+      <li>
+        {phone.department}
+        <a href={`tel:${phone.number}`} class="link block w-fit py-1 text-lead font-semibold">
+          {formatPhone(phone.number)}
+        </a>
+      </li>
+    ))
+  }
+  {
+    emails.map((email) => (
+      <li>
+        {email.department}
+        <a href={`mailto:${email.address}`} class="link block w-fit py-1 text-lead font-semibold">
+          {email.address}
+        </a>
+      </li>
+    ))
+  }
+</ul>

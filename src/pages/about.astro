@@ -1,0 +1,97 @@
+---
+import { getEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PartnerSection from '@/components/PartnerSection.astro';
+import PhotoGrid from '@/components/PhotoGrid.astro';
+import SideBlock from '@/components/SideBlock.astro';
+import VideoList from '@/components/VideoList.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getPage, getVideos } from '@/lib/pages';
+
+const page = await getPage('about');
+const videos = await getVideos('about');
+const warehouse = (await getEntry('contacts', 'main'))?.data.warehouse;
+const hasWarehouse = Boolean(page.warehouse.text || page.warehouse.images.length || warehouse?.address);
+const hasProduction = Boolean(page.production.text || page.production.images.length);
+---
+
+<PageLayout
+  title="О компании «Неофарб»"
+  description="ЧП «Неофарб»: история, своё производство цинконаполненных составов NEOZRC, склад и партнёр — завод ЭКОПОЛ."
+>
+  <div class="bg-surface">
+    <div class="wrap pt-4 pb-12">
+      <Breadcrumbs items={[{ label: 'Главная', href: '/' }]} current="О компании" />
+      <h1 class="mt-4">О компании</h1>
+      <p class="mt-4 max-w-[60ch] text-lead">{page.intro}</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    {
+      page.history.length > 0 && (
+        <SideBlock title="История">
+          <ol class="space-y-6">
+            {page.history.map((item) => (
+              <li class="grid gap-x-8 md:grid-cols-[6rem_minmax(0,1fr)]">
+                <span class="text-h3 font-semibold [font-stretch:85%]">{item.year}</span>
+                <span class="max-w-[60ch]">{item.text}</span>
+              </li>
+            ))}
+          </ol>
+        </SideBlock>
+      )
+    }
+    {
+      hasProduction && (
+        <SideBlock title="Своё производство">
+          {page.production.text && <p class="max-w-[70ch]">{page.production.text}</p>}
+          <PhotoGrid images={page.production.images} />
+          <a href="/neozrc/" class="btn btn-outline mt-6">Составы NEOZRC</a>
+        </SideBlock>
+      )
+    }
+    {
+      hasWarehouse && (
+        <SideBlock title="Склад">
+          {page.warehouse.text && <p class="max-w-[70ch]">{page.warehouse.text}</p>}
+          {warehouse?.address && <p>{warehouse.address}</p>}
+          <PhotoGrid images={page.warehouse.images} />
+        </SideBlock>
+      )
+    }
+    {
+      page.team.length > 0 && (
+        <SideBlock title="Команда">
+          <ul class="grid gap-6 md:grid-cols-3">
+            {page.team.map((person) => (
+              <li>
+                {person.images[0] && (
+                  <Picture
+                    src={person.images[0].file}
+                    alt={person.images[0].alt}
+                    formats={['avif', 'webp']}
+                    widths={[320, 640]}
+                    sizes="(width >= 48rem) 20rem, 92vw"
+                    class="mb-3 aspect-[4/5] w-full object-cover"
+                  />
+                )}
+                <h3>{person.name}</h3>
+                <p class="text-steel">{person.role}</p>
+              </li>
+            ))}
+          </ul>
+        </SideBlock>
+      )
+    }
+    {
+      videos.length > 0 && (
+        <SideBlock title="Видео">
+          <VideoList videos={videos} />
+        </SideBlock>
+      )
+    }
+  </div>
+  <PartnerSection />
+</PageLayout>

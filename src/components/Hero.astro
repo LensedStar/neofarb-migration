@@ -5,19 +5,29 @@ interface Props {
 }
 
 const { title, subtitle } = Astro.props;
+const media = await Astro.slots.render('media');
+const hasMedia = Boolean(media?.trim());
 ---
 
-<section class="on-dark bg-graphite text-white xl:grid xl:min-h-[38rem] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-  <div class="text flex flex-col justify-center px-4 py-12 md:px-8 md:py-16 xl:pr-16">
+<section
+  class:list={[
+    'on-dark bg-graphite text-white',
+    hasMedia && 'with-media xl:grid xl:min-h-[38rem] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
+  ]}
+>
+  <div
+    class:list={[
+      'flex flex-col justify-center py-12 md:py-16',
+      hasMedia ? 'text px-4 md:px-8 xl:pr-16' : 'wrap xl:py-24',
+    ]}
+  >
     <h1>{title}</h1>
     <p class="mt-5 max-w-[36ch] text-lead md:text-h3">{subtitle}</p>
     <div class="mt-8 flex flex-col gap-3 md:flex-row">
       <slot name="actions" />
     </div>
   </div>
-  <div class="relative min-h-64 md:min-h-96">
-    <slot name="media" />
-  </div>
+  {hasMedia && <div class="relative min-h-64 md:min-h-96" set:html={media} />}
 </section>
 
 <style>

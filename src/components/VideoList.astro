@@ -1,0 +1,36 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import VideoFacade from './VideoFacade.astro';
+
+interface Props {
+  videos: CollectionEntry<'videos'>[];
+}
+
+const { videos } = Astro.props;
+---
+
+{
+  videos.length > 0 && (
+    <div class="space-y-8">
+      {videos.map(({ data }) => (
+        <VideoFacade
+          title={data.title}
+          src={data.src}
+          captions={data.captions || undefined}
+          credit={data.owner === 'ЧП «Неофарб»' ? undefined : `Видео: ${data.owner}`}
+        >
+          <Picture
+            slot="poster"
+            src={data.poster}
+            alt=""
+            formats={['avif', 'webp']}
+            widths={[400, 800]}
+            sizes="(width >= 80rem) 38rem, 92vw"
+            class="absolute inset-0 size-full object-cover"
+          />
+        </VideoFacade>
+      ))}
+    </div>
+  )
+}

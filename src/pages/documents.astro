@@ -1,0 +1,42 @@
+---
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import DocumentList from '@/components/DocumentList.astro';
+import FilterLayout from '@/components/FilterLayout.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { allDocuments, documentGroups } from '@/lib/documents';
+
+const documents = await allDocuments();
+---
+
+<PageLayout
+  title="Документы: TDS, сертификаты — «Неофарб»"
+  description="Технические описания (TDS), паспорта безопасности и сертификаты на материалы NEOZRC и INDOCOAT в ЧП «Неофарб»."
+>
+  <div class="wrap pt-4 pb-16">
+    <Breadcrumbs items={[{ label: 'Главная', href: '/' }]} current="Документы" />
+    <h1 class="mt-4">Документы</h1>
+    <div class="mt-8">
+      {
+        documents.length > 0 ? (
+          <FilterLayout
+            groups={documentGroups(documents)}
+            total={documents.length}
+            forms={['документ', 'документа', 'документов']}
+            title="Список документов"
+            empty="По этим условиям документов нет"
+          >
+            <DocumentList documents={documents} />
+          </FilterLayout>
+        ) : (
+          <p class="max-w-[60ch] text-lead">
+            Документы пока не опубликованы. Напишите в{' '}
+            <a href="#request" class="link">
+              заявке
+            </a>
+            , какой документ нужен.
+          </p>
+        )
+      }
+    </div>
+  </div>
+</PageLayout>

@@ -5,7 +5,6 @@ import type { CategoryId } from '@/lib/categories';
 import { plural } from '@/lib/format';
 import Breadcrumbs from './Breadcrumbs.astro';
 import CatalogList from './CatalogList.astro';
-import RequestSection from './RequestSection.astro';
 
 interface Props {
   /** Без категории — весь каталог. */
@@ -17,13 +16,12 @@ const categories = await getCategories();
 const category = categories.find((item) => item.id === id);
 const products = await getProducts(id);
 const groups = filterGroups(products, categories).filter((group) => !id || group.name !== 'category');
-const brand = id === 'neozrc' ? '' : ' INDOCOAT';
 const count = plural(products.length, 'продукт', 'продукта', 'продуктов');
 
 const name = category?.data.name ?? 'Каталог';
-const title = category ? `${name}${brand} — каталог «Неофарб»` : 'Каталог промышленных покрытий — «Неофарб»';
+const title = category ? `${name} INDOCOAT — каталог «Неофарб»` : 'Каталог промышленных покрытий — «Неофарб»';
 const description = category
-  ? `${name}${brand}: ${count}. Характеристики, документы и заявка в ЧП «Неофарб».`
+  ? `${name} INDOCOAT: ${count}. Характеристики, документы и заявка в ЧП «Неофарб».`
   : `Каталог ЧП «Неофарб»: ${count} INDOCOAT и NEOZRC. Фильтры, характеристики, документы и заявка.`;
 const links = [
   { href: '/catalog/', label: 'Все', current: !id },
@@ -38,6 +36,7 @@ const links = [
       current={name}
     />
     <h1 class="mt-4">{name}</h1>
+    {category?.data.description && <p class="mt-4 max-w-[70ch] text-lead">{category.data.description}</p>}
     {
       category && (
         <nav aria-label="Категории" class="mt-6">
@@ -59,5 +58,4 @@ const links = [
     }
     <div class="mt-8"><CatalogList products={products} groups={groups} /></div>
   </div>
-  <RequestSection />
 </PageLayout>

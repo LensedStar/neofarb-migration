@@ -9,7 +9,7 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<PageLayout title={`${title} — макет`} description="Макет для согласования" contacts={demoContacts}>
+<PageLayout title={`${title} — макет`} description="Макет для согласования" contacts={demoContacts} request="own">
   <aside slot="banner" aria-label="О макете" class="bg-zinc px-4 py-2 text-center">
     Макет. Пунктир, нули и текст в [скобках] — заглушки.{' '}
     <a href="/ui/" class="link">Компоненты</a>,{' '}

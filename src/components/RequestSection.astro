@@ -1,18 +1,31 @@
 ---
+import type { Contacts } from '@/lib/types';
+import ContactList from './ContactList.astro';
 import LeadForm from './LeadForm.astro';
 
 interface Props {
+  /** Контакты рядом с формой. */
+  contacts?: Contacts;
   product?: string;
 }
 
-const { product } = Astro.props;
+const { contacts, product } = Astro.props;
+const hasContacts = Boolean(contacts && contacts.phones.length + contacts.emails.length > 0);
 ---
 
 <section class="section bg-surface" id="request">
-  <div class="wrap">
-    <div class="max-w-4xl">
+  <div class="wrap grid gap-10 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:gap-16">
+    <div>
       <h2 class="mb-8">Запросить КП</h2>
       <LeadForm id="request-form" product={product} />
     </div>
+    {
+      contacts && hasContacts && (
+        <div>
+          <h3 class="mb-4">Связаться напрямую</h3>
+          <ContactList contacts={contacts} />
+        </div>
+      )
+    }
   </div>
 </section>

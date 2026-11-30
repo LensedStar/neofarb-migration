@@ -5,8 +5,7 @@ import { categoryUrl, componentsLabel, getCategories, getProducts, productUrl, t
 import { productDocuments } from '@/lib/documents';
 import Breadcrumbs from './Breadcrumbs.astro';
 import DocumentList from './DocumentList.astro';
-import ProductBlock from './ProductBlock.astro';
-import RequestSection from './RequestSection.astro';
+import SideBlock from './SideBlock.astro';
 import SpecTable from './SpecTable.astro';
 
 interface Props {
@@ -49,7 +48,7 @@ const description =
   data.summary || `${data.name}, ${data.brand}, категория «${categoryName}». Характеристики, документы и заявка в ЧП «Неофарб».`;
 ---
 
-<PageLayout title={title} description={description}>
+<PageLayout title={title} description={description} product={data.name}>
   <div class="bg-surface">
     <div class="wrap pt-4"><Breadcrumbs items={breadcrumbs} current={data.name} /></div>
     <div class:list={['wrap grid gap-8 pt-6 pb-12', image && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16']}>
@@ -91,7 +90,7 @@ const description =
   <div class="wrap">
     {
       has.description && (
-        <ProductBlock title="Описание и свойства">
+        <SideBlock title="Описание и свойства">
           {/* Переносы строк сохраняем как в TDS. */}
           {data.description && <p class="max-w-[70ch] whitespace-pre-line">{data.description}</p>}
           {data.properties.length > 0 && (
@@ -99,23 +98,23 @@ const description =
               {data.properties.map((item) => <li>{item}</li>)}
             </ul>
           )}
-        </ProductBlock>
+        </SideBlock>
       )
     }
     {
       data.specs.length > 0 && (
-        <ProductBlock title="Технические показатели">
+        <SideBlock title="Технические показатели">
           <SpecTable
             caption="Технические показатели"
             columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
             rows={data.specs.map((row) => [row.name, row.value, row.unit, row.standard])}
           />
-        </ProductBlock>
+        </SideBlock>
       )
     }
     {
       has.surface && (
-        <ProductBlock title="Подготовка поверхности и условия">
+        <SideBlock title="Подготовка поверхности и условия">
           {data.substrates.length > 0 && (
             <>
               <h3 class="mb-2">Подложки</h3>
@@ -138,12 +137,12 @@ const description =
               <p class="max-w-[70ch] whitespace-pre-line">{data.conditions}</p>
             </>
           )}
-        </ProductBlock>
+        </SideBlock>
       )
     }
     {
       has.application && (
-        <ProductBlock title="Нанесение">
+        <SideBlock title="Нанесение">
           <div class="space-y-8">
             {(thinner || data.hardeners.length > 0) && (
               <dl class="grid gap-x-8 gap-y-3 md:grid-cols-2">
@@ -192,12 +191,12 @@ const description =
               </div>
             )}
           </div>
-        </ProductBlock>
+        </SideBlock>
       )
     }
     {
       nextCoats.length > 0 && (
-        <ProductBlock title="Система покрытий">
+        <SideBlock title="Система покрытий">
           <p class="mb-3">Совместимые и последующие материалы:</p>
           <ul class="space-y-1">
             {nextCoats.map((item) => (
@@ -208,28 +207,27 @@ const description =
               </li>
             ))}
           </ul>
-        </ProductBlock>
+        </SideBlock>
       )
     }
     {
       has.packaging && (
-        <ProductBlock title="Фасовка и хранение">
+        <SideBlock title="Фасовка и хранение">
           {data.packaging.length > 0 && (
             <ul class="mb-4 list-disc space-y-1 pl-5">
               {data.packaging.map((item) => <li>{item}</li>)}
             </ul>
           )}
           {data.storage && <p class="max-w-[70ch] whitespace-pre-line">{data.storage}</p>}
-        </ProductBlock>
+        </SideBlock>
       )
     }
     {
       documents.length > 0 && (
-        <ProductBlock title="Документы" id="documents">
+        <SideBlock title="Документы" id="documents">
           <DocumentList documents={documents} />
-        </ProductBlock>
+        </SideBlock>
       )
     }
   </div>
-  <RequestSection product={data.name} />
 </PageLayout>

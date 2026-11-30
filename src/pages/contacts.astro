@@ -1,0 +1,65 @@
+---
+import { getEntry } from 'astro:content';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import ContactList from '@/components/ContactList.astro';
+import SideBlock from '@/components/SideBlock.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+
+const contacts = (await getEntry('contacts', 'main'))?.data;
+if (!contacts) throw new Error('contacts: нужен один файл main.yaml');
+
+const hasPeople = contacts.phones.length + contacts.emails.length > 0;
+const places = [
+  { title: 'Офис', ...contacts.office },
+  { title: 'Склад', ...contacts.warehouse },
+].filter((place) => place.address);
+const legal = [
+  ['Наименование', contacts.legal.name],
+  ['УНП', contacts.legal.unp],
+  ['Юридический адрес', contacts.legal.address],
+  ['Банк', contacts.legal.bank],
+].filter(([, value]) => value);
+---
+
+<PageLayout
+  title="Контакты «Неофарб»"
+  description="Телефоны, email, адреса офиса и склада, реквизиты ЧП «Неофарб». Форма заявки на подбор системы окраски."
+  request="form"
+>
+  <div class="wrap pt-4">
+    <Breadcrumbs items={[{ label: 'Главная', href: '/' }]} current="Контакты" />
+    <h1 class="mt-4 mb-6">Контакты</h1>
+    {
+      hasPeople && (
+        <SideBlock title="Телефоны и email">
+          <ContactList contacts={contacts} />
+        </SideBlock>
+      )
+    }
+    {
+      places.map((place) => (
+        <SideBlock title={place.title}>
+          <p>{place.address}</p>
+          {place.hours && <p class="mt-2">{place.hours}</p>}
+          {place.mapUrl && (
+            <a href={place.mapUrl} class="link mt-2 inline-block py-1">
+              Показать на карте
+            </a>
+          )}
+        </SideBlock>
+      ))
+    }
+    <SideBlock title="Реквизиты">
+      <dl class="space-y-2">
+        {
+          legal.map(([term, value]) => (
+            <div>
+              <dt class="text-steel">{term}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </SideBlock>
+  </div>
+</PageLayout>

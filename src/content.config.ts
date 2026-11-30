@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs';
-import { defineCollection, reference } from 'astro:content';
+import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORY_IDS } from './lib/categories';
@@ -47,6 +47,11 @@ const pdf = z
   .regex(/^[a-z0-9][a-z0-9._-]*\.pdf$/, 'Имя PDF — латиница в нижнем регистре, без пути')
   .refine((name) => readdirSync('public/documents').includes(name), 'Файла нет в public/documents/');
 
+const photos = (image: SchemaContext['image']) => z.array(z.strictObject({ file: image(), alt: required }));
+
+// Чужие материалы, кейсы и люди — только с письменного согласия.
+const consent = z.literal(true, { error: 'Публикуем только с письменного согласия: consent: true' });
+
 const products = defineCollection({
   loader: yaml('products'),
   schema: ({ image }) =>
@@ -73,7 +78,7 @@ const products = defineCollection({
         nextCoats: z.array(reference('products')),
         packaging: z.array(required),
         storage: text,
-        images: z.array(z.strictObject({ file: image(), alt: required })),
+        images: photos(image),
         videos: z.array(z.strictObject({ title: required, src: required, poster: image(), captions: text })),
         documents: z.array(
           z.strictObject({ type: z.enum(['TDS', 'SDS', 'certificate']), file: pdf, version: text, date }),
@@ -92,6 +97,9 @@ const categories = defineCollection({
   schema: z.strictObject({
     name: required,
     order: z.int().positive(),
+    // Подпись на схеме слоёв и вступление на странице категории.
+    short: text,
+    description: text,
     // Для 301-редиректа на боевом сервере.
     oldPath: z.union([z.literal(''), z.string().regex(/^\/page\d+\.html$/)]),
   }),
@@ -139,4 +147,71 @@ const documents = defineCollection({
   }),
 });
 
-export const collections = { products, categories, contacts, documents };
+const facts = z.array(z.strictObject({ value: required, text: required }));
+
+const pages = defineCollection({
+  loader: yaml('pages'),
+  schema: ({ image }) =>
+    z.discriminatedUnion('page', [
+      z.strictObject({
+        page: z.literal('home'),
+        title: required,
+        subtitle: required,
+        images: photos(image),
+        facts,
+        industries: z.array(z.strictObject({ name: required, images: photos(image) })),
+        steps: z.array(z.strictObject({ title: required, text })),
+      }),
+      z.strictObject({
+        page: z.literal('neozrc'),
+        intro: required,
+        coldGalvanizing: text,
+        facts,
+        systems: z.array(z.strictObject({ title: required, layers: z.array(required).min(1) })),
+        limitations: z.array(required),
+      }),
+      z.strictObject({
+        page: z.literal('about'),
+        intro: required,
+        history: z.array(z.strictObject({ year: required, text: required })),
+        production: z.strictObject({ text, images: photos(image) }),
+        warehouse: z.strictObject({ text, images: photos(image) }),
+        team: z.array(z.strictObject({ name: required, role: required, images: photos(image), consent })),
+        partner: z.strictObject({ text, facts }),
+      }),
+    ]),
+});
+
+const videos = defineCollection({
+  loader: yaml('videos'),
+  schema: ({ image }) =>
+    z.strictObject({
+      title: required,
+      src: required,
+      poster: image(),
+      captions: text,
+      owner: z.enum(['ЧП «Неофарб»', 'ООО «ЭКОПОЛ»']),
+      placement: z.array(z.enum(['home', 'about', 'neozrc', 'partner'])).min(1),
+      consent,
+    }),
+});
+
+const cases = defineCollection({
+  loader: yaml('cases'),
+  schema: ({ image }) =>
+    z.strictObject({
+      title: required,
+      client: required,
+      task: required,
+      system: required,
+      images: photos(image),
+      consent,
+    }),
+});
+
+const legal = defineCollection({
+  loader: glob({ base: './src/content/legal', pattern: '*.md' }),
+  schema: z.strictObject({ date }),
+});
+
+export const collections = { products, categories, contacts, documents, pages, videos, cases, legal };

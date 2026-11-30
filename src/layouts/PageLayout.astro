@@ -2,17 +2,25 @@
 import { getEntry } from 'astro:content';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
+import RequestSection from '@/components/RequestSection.astro';
 import type { Contacts } from '@/lib/types';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
   title: string;
   description: string;
+  /** Подставляется в форму заявки. */
+  product?: string;
+  /**
+   * auto — форма и контакты внизу страницы; form — только форма;
+   * own — страница выводит свою; none — формы нет, кнопка ведёт в контакты.
+   */
+  request?: 'auto' | 'form' | 'own' | 'none';
   /** Только для макетов. По умолчанию — src/content/contacts/main.yaml. */
   contacts?: Contacts;
 }
 
-const { title, description } = Astro.props;
+const { title, description, product, request = 'auto' } = Astro.props;
 const contacts = Astro.props.contacts ?? (await getEntry('contacts', 'main'))?.data;
 if (!contacts) throw new Error('contacts: нужен один файл main.yaml');
 ---
@@ -20,9 +28,11 @@ if (!contacts) throw new Error('contacts: нужен один файл main.yaml
 <BaseLayout title={title} description={description}>
   <a href="#main" class="btn btn-primary fixed top-2 left-2 z-30 -translate-y-20 focus:translate-y-0">К содержанию</a>
   <slot name="banner" />
-  <Header contacts={contacts} />
+  <Header contacts={contacts} requestHref={request === 'none' ? '/contacts/#request' : '#request'} />
   <main id="main" tabindex="-1" class="outline-none">
     <slot />
+    {request === 'auto' && <RequestSection contacts={contacts} product={product} />}
+    {request === 'form' && <RequestSection product={product} />}
   </main>
   <Footer contacts={contacts} />
 </BaseLayout>

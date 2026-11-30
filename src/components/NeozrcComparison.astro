@@ -1,0 +1,37 @@
+---
+// Сравнение строится только из показателей TDS (specs), которые есть хотя бы у двух составов.
+import { getProducts } from '@/lib/catalog';
+import SpecTable from './SpecTable.astro';
+
+interface Props {
+  /** Сколько показателей вывести. Без ограничения — все. */
+  limit?: number;
+}
+
+const products = await getProducts('neozrc');
+const names = [...new Set(products.flatMap((product) => product.data.specs.map((spec) => spec.name)))];
+const rows = names
+  .map((name) => [
+    name,
+    ...products.map((product) =>
+      product.data.specs
+        .filter((spec) => spec.name === name)
+        .map((spec) => [spec.value, spec.unit].filter(Boolean).join(' '))
+        .join('; '),
+    ),
+  ])
+  .filter((row) => row.slice(1).filter(Boolean).length >= 2)
+  .slice(0, Astro.props.limit);
+---
+
+{
+  rows.length > 0 && (
+    <div class="mt-8">
+      <SpecTable
+        caption="Сравнение составов NEOZRC по TDS"
+        columns={['Показатель', ...products.map((product) => product.data.name)]}
+        rows={rows}
+      />
+    </div>
+  )
+}

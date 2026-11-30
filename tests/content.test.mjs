@@ -16,7 +16,7 @@ function swap(source, from, to) {
 const PRODUCT = 'src/content/products/test-product.yaml';
 const CONTACTS = 'src/content/contacts/main.yaml';
 const CATEGORY = 'src/content/categories/grunty.yaml';
-const contacts = readFileSync(join(root, CONTACTS), 'utf8');
+const contacts = readFileSync(join(root, 'tests/fixtures/contacts.yaml'), 'utf8');
 const phone = (number, main) => `  - { department: "Тест", number: "${number}", main: ${main} }\n`;
 const withPhones = (...phones) => swap(contacts, 'phones: []', `phones:\n${phones.join('')}`);
 
@@ -74,6 +74,24 @@ const invalid = {
   'телефон в неверном формате': [{ [CONTACTS]: withPhones(phone('+375-00-000-00-00', true)) }, /\+375XXXXXXXXX/],
   'два главных телефона': [{ [CONTACTS]: withPhones(phone('+375000000000', true), phone('+375000000001', true)) }, /Ровно у одного/],
   'УНП не из 9 цифр': [{ [CONTACTS]: swap(contacts, 'unp: ""', 'unp: "12345"') }, /9 цифр/],
+  'кейс без согласия клиента': [
+    { 'src/content/cases/test.yaml': 'title: "Т"\nclient: "Т"\ntask: "Т"\nsystem: "Т"\nimages: []\nconsent: false\n' },
+    /письменного согласия/,
+  ],
+  'видео без разрешения': [
+    {
+      'src/content/videos/t.png': readFileSync(join(root, 'tests/fixtures/pixel.png')),
+      'src/content/videos/test.yaml':
+        'title: "Т"\nsrc: "/t.mp4"\nposter: "./t.png"\ncaptions: ""\nowner: "ООО «ЭКОПОЛ»"\nplacement: [home]\nconsent: false\n',
+    },
+    /письменного согласия/,
+  ],
+  'удалена страница': [{ 'src/content/pages/about.yaml': null }, /нет файла about\.yaml/],
+  'неизвестное поле страницы': [
+    { 'src/content/pages/about.yaml': `${readFileSync(join(root, 'src/content/pages/about.yaml'), 'utf8')}extra: 1\n` },
+    /extra/,
+  ],
+  'удалена политика': [{ 'src/content/legal/privacy.md': null }, /нет файла privacy\.md/],
   'сертификат без владельца': [
     {
       'src/content/documents/test.yaml': 'type: certificate\ntitle: "Тест"\nfile: "test.pdf"\nversion: ""\ndate: ""\n',

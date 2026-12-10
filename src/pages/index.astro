@@ -2,27 +2,28 @@
 import { getCollection, getEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import CaseCard from '@/components/CaseCard.astro';
-import CategoryFan from '@/components/CategoryFan.astro';
+import CategoryGrid from '@/components/CategoryGrid.astro';
+import FactStrip from '@/components/FactStrip.astro';
 import Hero from '@/components/Hero.astro';
 import JsonLd from '@/components/JsonLd.astro';
 import NeozrcComparison from '@/components/NeozrcComparison.astro';
+import PartnerLogos from '@/components/PartnerLogos.astro';
 import PartnerSection from '@/components/PartnerSection.astro';
-import PhotoGrid from '@/components/PhotoGrid.astro';
 import PhotoPlaceholder from '@/components/PhotoPlaceholder.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import SystemStack from '@/components/SystemStack.astro';
 import VideoList from '@/components/VideoList.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
-import { categoryUrl, getCategories, getProducts, productUrl } from '@/lib/catalog';
+import { categoryUrl, componentsLabel, getCategories, getProducts, productUrl, tdsHref } from '@/lib/catalog';
 import type { CategoryId } from '@/lib/categories';
 import { getPage, getVideos } from '@/lib/pages';
-import { categoryPaint, type Paint } from '@/lib/paint';
-import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
+import { PRODUCT_PHOTOS, SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 
 const home = await getPage('home');
 const neozrc = await getPage('neozrc');
 const categories = await getCategories();
 const products = await getProducts();
 const zinc = products.filter((product) => product.data.category === 'neozrc');
-const homeVideos = await getVideos('home');
 const zincVideos = await getVideos('neozrc');
 const cases = await getCollection('cases');
 const heroImage = home.images[0];
@@ -41,30 +42,29 @@ const organization = {
   ...(contacts?.legal.unp && { taxID: contacts.legal.unp }),
 };
 
-// Порядок лесенки: от слоя на металле к наружному, затем NEOZRC и вспомогательные.
-const fanOrder: CategoryId[] = ['grunty', 'grunt-emali', 'emali', 'neozrc', 'vspomogatelnye'];
-const fan = fanOrder.map((id) => {
+// Порядок: от слоя на металле к наружному, затем NEOZRC и вспомогательные.
+const categoryOrder: CategoryId[] = ['grunty', 'grunt-emali', 'emali', 'neozrc', 'vspomogatelnye'];
+const categoryCards = categoryOrder.map((id) => {
   const category = categories.find((item) => item.id === id);
   if (!category) throw new Error(`categories: нет ${id}`);
   return {
     name: category.data.name,
     text: category.data.short,
+    // У NEOZRC описания нет: его текст стоит ниже, в разделе NEOZRC.
+    description: category.data.description,
+    products: products.filter((product) => product.data.category === id).map((product) => product.data.name),
     href: categoryUrl(id),
-    count: products.filter((product) => product.data.category === id).length,
-    paint: categoryPaint(id),
     image: category.data.images[0],
   };
 });
 
-// Мозаика отраслей: первая плитка большая, вторая широкая.
-const mosaic: { paint: Paint; span: string }[] = [
-  { paint: 'pine', span: 'md:col-span-2 md:row-span-2' },
-  { paint: 'yellow', span: 'md:col-span-2' },
-  { paint: 'oxide', span: '' },
-  { paint: 'plum', span: '' },
-];
-const stepPaints: Paint[] = ['yellow', 'oxide', 'plum', 'pine'];
-const stagger = ['', 'xl:mt-10', 'xl:mt-20'];
+// Первый экран без фото: самая полная система из TDS NEOZRC в разрезе.
+const heroSystem = neozrc.systems.reduce<(typeof neozrc.systems)[number] | undefined>(
+  (best, system) => (!best || system.layers.length > best.layers.length ? system : best),
+  undefined,
+);
+const showPartners = home.partners.facts.length > 0 || home.partners.companies.length > 0;
+const showIndustryPhotos =home.industries.some((industry) => industry.images[0]) || SHOW_PLACEHOLDERS;
 ---
 
 <PageLayout
@@ -73,13 +73,13 @@ const stagger = ['', 'xl:mt-10', 'xl:mt-20'];
   image={heroImage?.file}
 >
   <JsonLd data={organization} />
-  <Hero title={home.title} subtitle={home.subtitle} facts={home.facts} video={home.heroVideo || undefined}>
+  <Hero title={home.title} subtitle={home.subtitle} facts={home.facts} video={home.heroVideo || undefined} caption={home.heroCaption || undefined}>
     <Fragment slot="actions">
-      <a href="#request" class="btn btn-dark">Подобрать систему окраски</a>
-      <a href="/catalog/" class="btn btn-outline">Каталог</a>
+      <a href="#request" class="btn btn-primary">Подобрать систему окраски</a>
+      <a href="/catalog/" class="btn btn-outline bg-white">Каталог</a>
     </Fragment>
     {
-      // sizes с запасом по высоте: кадр 16:9 или 16:10 заполняет блок 38, 24 и 16 rem.
+      // sizes: правая колонка 5/12 на широком экране, во всю ширину на узком.
       heroImage && (
         <Picture
           slot="media"
@@ -87,88 +87,119 @@ const stagger = ['', 'xl:mt-10', 'xl:mt-20'];
           alt={heroImage.alt}
           formats={['avif', 'webp']}
           widths={[480, 800, 1200, 1600]}
-          sizes="(width >= 80rem) max(42vw, 61rem), (width >= 48rem) max(100vw, 39rem), max(100vw, 26rem)"
+          sizes="(width >= 80rem) 30rem, (width >= 48rem) 44rem, 92vw"
           loading="eager"
           fetchpriority="high"
           class="absolute inset-0 size-full object-cover"
         />
       )
     }
+    {
+      heroSystem && (
+        <div slot="fallback" class="panel p-5 md:p-6">
+          <SystemStack title={heroSystem.title} layers={heroSystem.layers} as="p" reveal="load" />
+          <a href="/neozrc/#systems" class="link mt-4 inline-block py-1">Все системы NEOZRC</a>
+        </div>
+      )
+    }
   </Hero>
 
-  <section class="section">
+  <section class="section drafting">
     <div class="wrap">
-      <div class="mb-10 grid gap-4 xl:grid-cols-2 xl:items-end">
-        <h2>Каталог</h2>
-        <p class="max-w-[46ch] text-lead xl:justify-self-end">
-          У каждой группы материалов свой цвет на сайте. К цвету самого материала он не относится.
-        </p>
+      <div class="mb-8 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2" data-reveal>
+        <h2>Поставляем покрытия для промышленности — от грунта до финишной эмали</h2>
+        <a href="/catalog/" class="link py-1 font-semibold">Все продукты</a>
       </div>
-      <CategoryFan items={fan} />
+      <CategoryGrid items={categoryCards} />
     </div>
   </section>
 
-  <section class="paint" data-paint="zinc">
-    <div class="wrap section">
-      <div class="grid gap-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-16">
+  {
+    home.about.length > 0 && (
+      <section class="section drafting border-t border-line">
+        <div class="wrap grid gap-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-16" data-reveal="items">
+          <div>
+            <h2>О нас</h2>
+            <a href="/about/" class="link mt-4 inline-block py-1 font-semibold">Подробнее о компании</a>
+          </div>
+          <div class="max-w-[70ch] space-y-4" style="--i: 1">
+            {home.about.map((paragraph, index) => (
+              <p class:list={[index === 0 && 'text-lead']}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section border-y border-line bg-blue-soft">
+    <div class="wrap">
+      <div class="grid gap-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:items-start xl:gap-16" data-reveal="items">
         <div>
           <h2>NEOZRC: наши цинконаполненные составы</h2>
-          <p class="mt-5 max-w-[50ch] text-lead">{neozrc.intro}</p>
+          <p class="mt-5 max-w-[56ch] text-lead">{neozrc.intro}</p>
           <a href="/neozrc/" class="btn btn-dark mt-8">Подробнее о NEOZRC</a>
         </div>
-        <dl class="grid gap-4 self-start md:grid-cols-2">
-          {
-            neozrc.facts.map((fact, index) => (
-              <div class="paint flex flex-col p-5 md:p-7" data-paint={index % 2 ? 'blue' : 'yellow'}>
-                <dt class="order-2 mt-3 leading-snug font-medium">{fact.text}</dt>
-                <dd class="text-h2 font-bold [font-stretch:75%]">{fact.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
+        <div style="--i: 1"><FactStrip facts={neozrc.facts} label="Показатели составов" size="lg" /></div>
       </div>
-      <ul class="mt-12 grid gap-6 md:grid-cols-3">
+      <ul class="mt-12 grid gap-6 md:grid-cols-3" data-reveal="items">
         {
           zinc.map((product, index) => (
-            <li class:list={['bg-white p-5', stagger[index]]}>
-              <PhotoGrid images={product.data.images.slice(0, 1)} wanted={['Фото тары']} columns={1} flush />
-              <h3 class="mt-5 text-[1.75rem] leading-none">
-                <a href={productUrl(product)} class="underline-offset-4 hover:underline">
-                  {product.data.name}
-                </a>
-              </h3>
-              {product.data.summary && <p class="mt-3">{product.data.summary}</p>}
+            <li style={`--i: ${index % 3}`}>
+              <ProductCard
+                name={product.data.name}
+                summary={product.data.summary}
+                href={productUrl(product)}
+                tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
+                category="NEOZRC"
+                tdsHref={tdsHref(product)}
+              >
+                {!product.data.images[0] && SHOW_PLACEHOLDERS && <PhotoPlaceholder slot="media" label={PRODUCT_PHOTOS[0]} />}
+                {product.data.images[0] && (
+                  <Picture
+                    slot="media"
+                    src={product.data.images[0].file}
+                    alt={product.data.images[0].alt}
+                    formats={['avif', 'webp']}
+                    widths={[320, 640]}
+                    sizes="(width >= 48rem) 24rem, 92vw"
+                    class="absolute inset-0 size-full object-contain"
+                  />
+                )}
+              </ProductCard>
             </li>
           ))
         }
       </ul>
-      <div class="mt-10 bg-white p-5 md:p-8 [&>div]:mt-0"><NeozrcComparison limit={5} /></div>
-      <div class="mt-10 max-w-4xl empty:hidden"><VideoList videos={zincVideos} wanted="Видео: как производим NEOZRC" /></div>
+      <div data-reveal><NeozrcComparison limit={5} /></div>
+      {zincVideos.length > 0 && <div class="mt-10 max-w-4xl" data-reveal><VideoList videos={zincVideos} /></div>}
     </div>
   </section>
 
-  <section class="section">
+  <section class="section drafting">
     <div class="wrap">
-      <h2>Отрасли применения</h2>
-      <ul class="mt-10 grid gap-4 md:auto-rows-[14rem] md:grid-cols-4">
+      <h2 data-reveal>Отрасли применения</h2>
+      <ul class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4" data-reveal="items">
         {
           home.industries.map((industry, index) => (
-            <li
-              class:list={['paint relative flex min-h-48 items-end overflow-hidden', mosaic[index % mosaic.length].span]}
-              data-paint={mosaic[index % mosaic.length].paint}
-            >
-              {industry.images[0] && (
-                <Picture
-                  src={industry.images[0].file}
-                  alt={industry.images[0].alt}
-                  formats={['avif', 'webp']}
-                  widths={[400, 800]}
-                  sizes="(width >= 80rem) 38rem, (width >= 48rem) 50vw, 92vw"
-                  class="absolute inset-0 size-full object-cover"
-                />
+            <li class="panel flex flex-col overflow-hidden" style={`--i: ${index % 4}`}>
+              {showIndustryPhotos && (
+                <div class="relative aspect-[4/3] border-b border-line bg-surface">
+                  {industry.images[0] ? (
+                    <Picture
+                      src={industry.images[0].file}
+                      alt={industry.images[0].alt}
+                      formats={['avif', 'webp']}
+                      widths={[400, 800]}
+                      sizes="(width >= 80rem) 18rem, (width >= 48rem) 45vw, 92vw"
+                      class="absolute inset-0 size-full object-cover"
+                    />
+                  ) : (
+                    SHOW_PLACEHOLDERS && <PhotoPlaceholder label="Фото объекта" />
+                  )}
+                </div>
               )}
-              {!industry.images[0] && SHOW_PLACEHOLDERS && <PhotoPlaceholder label="Фото объекта" top />}
-              <h3 class="paint relative max-w-full px-4 py-3 text-[1.5rem] leading-tight">{industry.name}</h3>
+              <h3 class="p-4 md:p-5">{industry.name}</h3>
             </li>
           ))
         }
@@ -176,22 +207,19 @@ const stagger = ['', 'xl:mt-10', 'xl:mt-20'];
     </div>
   </section>
 
-  <section class="paint-tint section" data-paint="yellow">
+  <section class="section drafting border-t border-line">
     <div class="wrap">
-      <h2>Как работаем</h2>
-      <ol class="mt-10 grid gap-3 md:grid-cols-2 xl:grid-cols-4 xl:gap-0" data-steps>
+      <h2 data-reveal>Как работаем</h2>
+      {/* Этапы — последовательность: номер на общей линии. */}
+      <ol class="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-4" data-reveal="items">
         {
           home.steps.map((step, index) => (
-            <li
-              class="step paint flex min-h-40 flex-col justify-between gap-4 p-5 xl:min-h-56 xl:py-8 xl:pr-10 xl:pl-12"
-              data-paint={stepPaints[index % stepPaints.length]}
-              style={`--i: ${index}`}
-            >
-              <span class="text-mega font-bold [font-stretch:75%]">{index + 1}</span>
-              <div>
-                <h3 class="text-[1.5rem] leading-tight">{step.title}</h3>
-                {step.text && <p class="mt-2">{step.text}</p>}
-              </div>
+            <li class="relative border-t-2 border-line pt-8" style={`--i: ${index % 4}`}>
+              <span class="absolute -top-5 left-0 grid size-10 place-items-center rounded-full bg-blue font-semibold text-white tabular-nums shadow-md ring-4 ring-white" aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3>{step.title}</h3>
+              {step.text && <p class="mt-2 text-steel">{step.text}</p>}
             </li>
           ))
         }
@@ -199,14 +227,14 @@ const stagger = ['', 'xl:mt-10', 'xl:mt-20'];
     </div>
   </section>
 
-  <PartnerSection />
+  <PartnerSection placement="home-partner" />
 
   {
     cases.length > 0 && (
-      <section class="section">
+      <section class="section drafting">
         <div class="wrap">
-          <h2>Кейсы и клиенты</h2>
-          <div class="mt-8 space-y-6">
+          <h2 data-reveal>Кейсы и клиенты</h2>
+          <div class="mt-8 space-y-6" data-reveal="items">
             {cases.map(({ data }) => (
               <CaseCard title={data.title} client={data.client} task={data.task} system={data.system}>
                 {data.images[0] && (
@@ -229,32 +257,18 @@ const stagger = ['', 'xl:mt-10', 'xl:mt-20'];
   }
 
   {
-    (homeVideos.length > 0 || SHOW_PLACEHOLDERS) && (
-      <section class="section">
-        <div class="wrap grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" data-paint="plum">
-          <h2>О нас на видео</h2>
-          <VideoList videos={homeVideos} wanted="Видео: кто мы" />
+    showPartners && (
+      <section id="partners" class:list={['section drafting', cases.length > 0 && 'border-t border-line']}>
+        <div class="wrap">
+          <div class="grid gap-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:items-center xl:gap-16" data-reveal="items">
+            <h2>Наши партнёры</h2>
+            {home.partners.facts.length > 0 && (
+              <div style="--i: 1"><FactStrip facts={home.partners.facts} label="Партнёры «Неофарб»" size="lg" /></div>
+            )}
+          </div>
+          <div class="mt-10 empty:hidden"><PartnerLogos companies={home.partners.companies} /></div>
         </div>
       </section>
     )
   }
 </PageLayout>
-
-<style>
-  /* Этапы — последовательность, поэтому стрелки. */
-  @media (width >= 80rem) {
-    .step {
-      clip-path: polygon(0 0, calc(100% - 2rem) 0, 100% 50%, calc(100% - 2rem) 100%, 0 100%, 2rem 50%);
-      margin-right: -1.25rem;
-    }
-
-    .step:first-child {
-      clip-path: polygon(0 0, calc(100% - 2rem) 0, 100% 50%, calc(100% - 2rem) 100%, 0 100%);
-    }
-
-    .step:last-child {
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 2rem 50%);
-      margin-right: 0;
-    }
-  }
-</style>

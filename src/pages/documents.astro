@@ -12,8 +12,8 @@ const documents = await allDocuments();
   title="Документы: TDS, сертификаты — «Неофарб»"
   description="Технические описания (TDS), паспорта безопасности и сертификаты на материалы NEOZRC и INDOCOAT в ЧП «Неофарб»."
 >
-  <PageHeader title="Документы" paint="blue" items={[{ label: 'Главная', href: '/' }]} current="Документы" />
-  <div class="wrap pt-10 pb-16" data-paint="blue">
+  <PageHeader title="Документы" items={[{ label: 'Главная', href: '/' }]} current="Документы" />
+  <div class="wrap pt-10 pb-16" data-enter="1">
     <div>
       {
         documents.length > 0 ? (

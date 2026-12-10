@@ -29,13 +29,13 @@ const groups = Astro.props.groups.filter((group) => group.options.length > 0);
       <div class="grow space-y-6 p-4 xl:p-0">
         <label class="block">
           <span class="font-semibold">Название</span>
-          <input type="search" name="q" class="mt-2 block min-h-12 w-full border border-steel bg-white px-3" />
+          <input type="search" name="q" class="mt-2 block min-h-12 w-full rounded-md border border-steel bg-white px-3" />
         </label>
         {
           groups.map((group) => (
             <fieldset>
               <legend class="mb-1 font-semibold">{group.legend}</legend>
-              <div class:list={[group.options.length > 8 && 'max-h-80 overflow-y-auto border-y border-line py-1 pr-2']}>
+              <div class:list={[group.options.length > 8 && 'max-h-80 overflow-y-auto rounded-md border border-line px-3 py-1']}>
               {group.options.map((option) => (
                 <label class="flex min-h-11 cursor-pointer items-center gap-3">
                   <input type="checkbox" name={group.name} value={option.value} class="size-5 shrink-0 accent-accent" />

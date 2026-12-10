@@ -10,7 +10,7 @@ const { title } = Astro.props;
 ---
 
 <PageLayout title={`${title} — демо`} description="Компоненты сайта" contacts={demoContacts} request="own">
-  <aside slot="banner" aria-label="О странице" class="bg-zinc px-4 py-2 text-center">
+  <aside slot="banner" aria-label="О странице" class="border-b border-line bg-surface px-4 py-2 text-center">
     Компоненты. Нули и текст в [скобках] — заглушки.
   </aside>
   <slot />

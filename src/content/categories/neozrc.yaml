@@ -2,5 +2,6 @@ name: "NEOZRC"
 order: 5
 short: "Цинконаполненные составы, наше производство" # TODO: черновик, утвердить
 description: "" # у NEOZRC своя страница: pages/neozrc.yaml
-images: [] # TODO: фото категории
+images: # Сток Pexels, лицензия Pexels, автор William Sutherland: https://www.pexels.com/photo/low-angle-shot-of-a-transmission-tower-15047707. TODO: заменить своим фото
+  - { file: "./neozrc.jpg", alt: "Стальная решётчатая опора ЛЭП, вид снизу" }
 oldPath: ""

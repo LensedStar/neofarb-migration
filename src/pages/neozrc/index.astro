@@ -28,15 +28,14 @@ const documents = await companyDocuments('ЧП «Неофарб»');
   <PageHeader
     title="NEOZRC"
     lead={page.intro}
-    paint="zinc"
     items={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog/' }]}
     current="NEOZRC"
   >
-    <a href="#request" class="btn btn-dark mt-8">Запросить КП</a>
+    <a href="#request" class="btn btn-primary mt-8">Запросить КП</a>
   </PageHeader>
-  <FactStrip facts={page.facts} label="Показатели составов" />
+  {page.facts.length > 0 && <div class="wrap pt-10" data-enter="3"><FactStrip facts={page.facts} label="Показатели составов" size="lg" /></div>}
 
-  <div class="wrap" data-paint="zinc">
+  <div class="wrap">
     {
       page.coldGalvanizing && (
         <SideBlock title="Что такое холодное цинкование">
@@ -53,8 +52,7 @@ const documents = await companyDocuments('ЧП «Неофарб»');
               summary={product.data.summary}
               href={productUrl(product)}
               tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
-              paint="zinc"
-              category="NEOZRC"
+                        category="NEOZRC"
               tdsHref={tdsHref(product)}
             >
               {!product.data.images[0] && SHOW_PLACEHOLDERS && <PhotoPlaceholder slot="media" label={PRODUCT_PHOTOS[0]} />}
@@ -77,8 +75,8 @@ const documents = await companyDocuments('ЧП «Неофарб»');
     </SideBlock>
     {
       page.systems.length > 0 && (
-        <SideBlock title="Примеры систем" tint>
-          <p class="mb-8 max-w-[60ch]">Разрезы: снизу металл, выше слои в порядке нанесения. Цвета и высота слоёв условные.</p>
+        <SideBlock title="Примеры систем" id="systems">
+          <p class="mb-8 max-w-[60ch] text-steel">Разрезы: снизу металл, выше слои в порядке нанесения. Оттенки и высота слоёв условные.</p>
           <div class="grid gap-x-6 gap-y-10 md:grid-cols-2">
             {page.systems.map((system) => (
               <SystemStack title={system.title} layers={system.layers} />
@@ -88,18 +86,18 @@ const documents = await companyDocuments('ЧП «Неофарб»');
       )
     }
     {
-      (videos.length > 0 || SHOW_PLACEHOLDERS) && (
+      videos.length > 0 && (
         <SideBlock title="Видео">
-          <VideoList videos={videos} wanted="Видео: как производим NEOZRC" />
+          <VideoList videos={videos} />
         </SideBlock>
       )
     }
     {
       page.limitations.length > 0 && (
         <SideBlock title="Ограничения применения">
-          <ul class="grid gap-4 md:grid-cols-2" data-paint="oxide">
+          <ul class="grid gap-4 md:grid-cols-2">
             {page.limitations.map((item) => (
-              <li class="paint-tint paint-line border-l-8 p-4">{item}</li>
+              <li class="rounded-lg border border-line bg-surface p-4">{item}</li>
             ))}
           </ul>
         </SideBlock>

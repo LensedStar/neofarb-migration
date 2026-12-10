@@ -1,28 +1,34 @@
 ---
-// Система покрытий в разрезе: снизу металл, выше слои в порядке нанесения.
-import type { Paint } from '@/lib/paint';
-
+// Система покрытий в разрезе: снизу металл, выше слои в порядке нанесения. Оттенки и высота слоёв условные.
 interface Props {
   title: string;
   /** От металла наружу. */
   layers: string[];
+  /** Элемент подписи: h3 внутри раздела, p там, где заголовок не нужен. */
+  as?: 'h3' | 'p';
+  /** Когда слои ложатся: при загрузке (первый экран) или при прокрутке. */
+  reveal?: 'load' | 'scroll';
 }
 
-const { title, layers } = Astro.props;
-const paints: Paint[] = ['zinc', 'blue', 'yellow', 'pine', 'oxide'];
+const { title, layers, as: Title = 'h3', reveal = 'scroll' } = Astro.props;
+// От тёмного у металла к светлому снаружи.
+const tones = ['bg-steel text-white', 'bg-blue-soft', 'bg-accent-soft', 'bg-white'];
 ---
 
 <article class="flex flex-col">
-  <h3 class="mb-4">{title}</h3>
+  <Title class:list={['mb-4', Title === 'p' && 'font-semibold']}>{title}</Title>
   {/* В разметке порядок нанесения, на экране верхний слой сверху. */}
-  <ol class="mt-auto flex flex-col-reverse" data-layers>
+  <ol class="mt-auto flex flex-col-reverse overflow-hidden rounded-t-md border border-b-0 border-steel" data-layers={reveal}>
     {
       layers.map((layer, index) => (
-        <li class="paint flex min-h-14 items-center px-4 py-2" data-paint={paints[index % paints.length]} style={`--i: ${index}`}>
+        <li
+          class:list={['flex min-h-14 items-center px-4 py-2 [&:not(:last-child)]:border-t [&:not(:last-child)]:border-steel', tones[index % tones.length]]}
+          style={`--i: ${index}`}
+        >
           {layer}
         </li>
       ))
     }
   </ol>
-  <div class="metal flex min-h-12 items-center px-4"><span class="bg-white px-2">Металл</span></div>
+  <div class="metal flex min-h-12 items-center rounded-b-md px-4"><span class="rounded-sm bg-white px-2">Металл</span></div>
 </article>

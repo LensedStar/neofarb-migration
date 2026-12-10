@@ -14,9 +14,9 @@ const phones = contacts?.phones ?? [];
 const emails = contacts?.emails ?? [];
 ---
 
-<section id="request" class="paint" data-paint="graphite">
-  <div class="wrap grid xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
-    <div class="py-12 md:py-16 xl:pr-16">
+<section id="request" class="inverse">
+  <div class="wrap section grid gap-10 xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] xl:gap-16">
+    <div>
       <h2>Запросить КП</h2>
       {
         (phones.length > 0 || emails.length > 0) && (
@@ -26,7 +26,7 @@ const emails = contacts?.emails ?? [];
               {phones.map((phone) => (
                 <li>
                   {phone.department}
-                  <a href={`tel:${phone.number}`} class="link block w-fit py-1 text-[1.75rem] leading-tight font-bold [font-stretch:80%]">
+                  <a href={`tel:${phone.number}`} class="link block w-fit py-1 text-h2 font-semibold tabular-nums">
                     {formatPhone(phone.number)}
                   </a>
                 </li>
@@ -34,7 +34,7 @@ const emails = contacts?.emails ?? [];
               {emails.map((email) => (
                 <li>
                   {email.department}
-                  <a href={`mailto:${email.address}`} class="link block w-fit py-1 text-h3 font-bold [font-stretch:80%]">
+                  <a href={`mailto:${email.address}`} class="link block w-fit py-1 text-h3 font-semibold [overflow-wrap:anywhere]">
                     {email.address}
                   </a>
                 </li>
@@ -44,7 +44,7 @@ const emails = contacts?.emails ?? [];
         )
       }
     </div>
-    <div class="-mx-4 bg-white px-4 py-10 text-graphite md:mx-0 md:mb-16 md:p-10 xl:mb-0 xl:py-16" data-paint="yellow">
+    <div class="rounded-lg bg-white p-5 text-graphite md:p-10">
       <LeadForm id="request-form" product={product} />
     </div>
   </div>

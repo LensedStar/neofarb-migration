@@ -1,9 +1,21 @@
 /*
  * Всё движение сайта — только здесь и только для тех, кто не просил меньше движения.
- * Смысл один: краска ложится и перекрывает. Без поддержки в браузере страница просто статична.
+ * Смысловое движение одно: слои системы покрытий ложатся на металл.
+ * Остальное короткое: первый экран появляется по очереди, блоки ниже поднимаются при прокрутке,
+ * элементы откликаются на наведение и нажатие. Без поддержки в браузере страница просто статична.
+ *
+ * Разметка:
+ *   data-enter="0…4"      — первый экран, появляется при загрузке; число — очередь.
+ *   data-spray-pass       — кисть маски распыла на первом экране; --i — номер прохода.
+ *   data-reveal           — блок поднимается при прокрутке.
+ *   data-reveal="items"   — то же для каждого дочернего; --i — номер колонки, ряд идёт лесенкой.
+ *   data-zoom             — фото приближается при наведении на карточку (.group) или на сам блок.
+ *   data-nudge            — стрелка сдвигается при наведении на карточку.
+ *   data-logo             — логотип партнёра чуть приближается при наведении на его ячейку (.group).
+ *   .lift                 — карточка-ссылка приподнимается при наведении и фокусе.
  */
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* Между страницами: шапка на месте, цветной заголовок перетекает. */
+  /* Между страницами: шапка на месте, содержимое меняется плавно. */
   @view-transition {
     navigation: auto;
   }
@@ -11,56 +23,115 @@
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation-duration: 220ms;
+    animation-duration: 200ms;
   }
 
   [data-site-header] {
     view-transition-name: site-header;
   }
 
-  [data-page-paint] {
-    view-transition-name: page-paint;
+  /* Метка текущего раздела переезжает к новому пункту меню. */
+  [aria-current='page'] > [data-nav-mark] {
+    view-transition-name: nav-mark;
   }
 
-  /* Первый экран: полосы красок наносятся сверху вниз, одна за другой. */
-  [data-stripe] {
-    transform-origin: top;
-    animation: draw-down 620ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-    animation-delay: calc(var(--i) * 80ms);
+  /* Первый экран: заголовок, подпись, кнопки и факты по очереди. Фото не трогаем: оно элемент LCP. */
+  [data-enter] {
+    animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
 
-  @keyframes draw-down {
+  [data-enter='1'] {
+    animation-delay: 60ms;
+  }
+
+  [data-enter='2'] {
+    animation-delay: 120ms;
+  }
+
+  [data-enter='3'] {
+    animation-delay: 180ms;
+  }
+
+  [data-enter='4'] {
+    animation-delay: 240ms;
+  }
+
+  @keyframes rise {
     from {
-      transform: scaleY(0);
+      opacity: 0;
+      transform: translateY(1rem);
     }
   }
 
-  /* Заголовок страницы: краска закрывает шашечную полосу. */
-  [data-page-paint] .hiding::before {
-    animation: cover 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  /*
+   * Распыл первого экрана наносится баллончиком: кисть маски каждого прохода едет вдоль него
+   * от начала к концу — вправо, влево, вправо. Следующий проход начинается, пока рука ещё
+   * тормозит на развороте. -1120px в единицах viewBox — длина кисти и отступ (см. Hero.astro).
+   */
+  [data-spray-pass] {
+    animation: spray-pass 600ms cubic-bezier(0.4, 0, 0.6, 1) backwards;
+    animation-delay: calc(150ms + var(--i) * 480ms);
   }
 
-  @keyframes cover {
+  @keyframes spray-pass {
     from {
-      transform: scaleX(0);
+      transform: translateX(-1120px);
     }
   }
 
-  /* Наведение и фокус: краска закрывает шашки до конца. */
-  .hiding::before {
-    transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .group:hover .hiding::before,
-  .group:focus-visible .hiding::before,
-  .group:focus-within .hiding::before {
-    transform: scaleX(1);
-  }
-
+  /* Отклик на действие. */
   .btn {
     transition:
       background-color 140ms,
-      color 140ms;
+      border-color 140ms,
+      color 140ms,
+      box-shadow 140ms,
+      transform 140ms;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Карточка-ссылка приподнимается, тень под ней углубляется (сама тень — утилита lift). */
+  .lift {
+    transition:
+      border-color 200ms,
+      box-shadow 200ms,
+      transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .lift:is(:hover, :focus-visible, :focus-within) {
+    transform: translateY(-0.25rem);
+  }
+
+  [data-nav-mark] {
+    transition: scale 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  [data-zoom] img {
+    transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .group:is(:hover, :focus-within) [data-zoom] img,
+  [data-zoom]:is(:hover, :focus-within) img {
+    transform: scale(1.04);
+  }
+
+  [data-nudge] {
+    transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .group:is(:hover, :focus-visible) [data-nudge] {
+    transform: translateX(0.25rem);
+  }
+
+  [data-logo] {
+    transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .group:hover [data-logo] {
+    transform: scale(1.08);
   }
 
   /* Меню, фильтры на телефоне и увеличенное фото. */
@@ -78,90 +149,105 @@
   }
 
   .menu:not(:popover-open) {
-    transform: translateY(-1.5rem);
+    transform: translateY(-1rem);
+  }
+
+  /* Пункты меню выезжают следом за панелью, сверху вниз. Закрывается меню целиком. */
+  .menu li,
+  .zoom picture {
+    transition:
+      opacity 240ms,
+      transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .menu:popover-open li {
+    transition-delay: calc(80ms + var(--i, 0) * 40ms);
   }
 
   @starting-style {
     .menu:popover-open {
-      transform: translateY(-1.5rem);
+      transform: translateY(-1rem);
+      opacity: 0;
+    }
+
+    .menu:popover-open li {
+      transform: translateY(0.75rem);
       opacity: 0;
     }
 
     .zoom:popover-open {
       opacity: 0;
     }
+
+    .zoom:popover-open picture {
+      transform: scale(0.96);
+    }
   }
 
   /* На широком экране фильтры — обычная колонка, двигать нечего. */
   @media (width < 80rem) {
     .filters:not(:popover-open) {
-      transform: translateY(2rem);
+      transform: translateY(1.5rem);
       opacity: 0;
     }
 
     @starting-style {
       .filters:popover-open {
-        transform: translateY(2rem);
+        transform: translateY(1.5rem);
         opacity: 0;
       }
     }
   }
 
+  /* Первый экран: слои ложатся на металл по очереди, в порядке нанесения. */
+  [data-layers='load'] > li {
+    mask: linear-gradient(#000 0 0) left / 100% 100% no-repeat;
+    animation: wipe 560ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(160ms + var(--i) * 180ms);
+  }
+
+  @keyframes wipe {
+    from {
+      mask-size: 0% 100%;
+    }
+  }
+
   /*
-   * Прокрутка управляет движением сама, без JavaScript.
+   * Ниже по странице движение ведёт прокрутка, без JavaScript.
    * Не сокращать до animation: минификатор впишет туда timeline, и браузер отбросит правило.
    */
   @supports (animation-timeline: view()) {
-    /* Лесенка каталога поднимается до своих ступеней. */
-    @media (width >= 80rem) {
-      [data-rise] {
-        overflow: clip;
-        view-timeline: --rise;
-      }
-
-      [data-rise] > li {
-        animation-name: rise;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --rise;
-        animation-range: entry 0% cover 42%;
-      }
-    }
-
-    @keyframes rise {
-      from {
-        transform: translateY(calc(var(--i) * 1.75rem));
-      }
-    }
-
-    /* Этапы закрашиваются по порядку. */
-    [data-steps] > li {
-      mask: linear-gradient(#000 0 0) left / 100% 100% no-repeat;
-      animation-name: wipe;
-      animation-timing-function: linear;
+    /*
+     * Блок проявляется за первые 7rem после того, как показался снизу. Отсчёт в rem, а не в %,
+     * чтобы высокий блок не оставался полупрозрачным, пока его читают.
+     */
+    [data-reveal]:not([data-reveal='items']),
+    [data-reveal='items'] > * {
+      animation-name: rise;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
       animation-fill-mode: both;
       animation-timeline: view();
-      animation-range: entry calc(var(--i) * 10%) entry calc(64% + var(--i) * 12%);
+      animation-range: entry calc(1rem + var(--lag, 0rem)) entry calc(8rem + var(--lag, 0rem));
     }
 
-    /* Слои системы ложатся на металл в порядке нанесения. */
-    [data-layers] {
+    /* В ряду карточки идут лесенкой. Ряды бывают только на широком экране. */
+    @media (width >= 80rem) {
+      [data-reveal='items'] > * {
+        --lag: calc(var(--i, 0) * 1.5rem);
+      }
+    }
+
+    [data-layers='scroll'] {
       view-timeline: --layers;
     }
 
-    [data-layers] > li {
+    [data-layers='scroll'] > li {
       mask: linear-gradient(#000 0 0) left / 100% 100% no-repeat;
       animation-name: wipe;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: --layers;
       animation-range: cover calc(6% + var(--i) * 8%) cover calc(18% + var(--i) * 8%);
-    }
-
-    @keyframes wipe {
-      from {
-        mask-size: 0% 100%;
-      }
     }
   }
 }

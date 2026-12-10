@@ -1,4 +1,3 @@
-import type { Paint } from '@/lib/paint';
 import type { Contacts, DocumentItem, FilterGroup } from '@/lib/types';
 
 // Заглушки для макетов. Настоящие контакты — только в src/content/contacts/main.yaml.
@@ -13,12 +12,20 @@ export const demoContacts: Contacts = {
   legal: { name: 'ЧП «Неофарб»', unp: '000000000', address: '[Юридический адрес]', bank: '[Банковские реквизиты]' },
 };
 
-export const demoCategories: { name: string; text: string; href: string; count: number; paint: Paint }[] = [
-  { name: 'Грунты', text: '[Текст]', href: '#', count: 6, paint: 'oxide' },
-  { name: 'Грунт-эмали', text: '[Текст]', href: '#', count: 4, paint: 'pine' },
-  { name: 'Эмали', text: '[Текст]', href: '#', count: 4, paint: 'blue' },
-  { name: 'NEOZRC', text: '[Текст]', href: '#', count: 3, paint: 'zinc' },
-  { name: 'Вспомогательные', text: '[Текст]', href: '#', count: 4, paint: 'plum' },
+const demoProducts = ['[Продукт]', '[Продукт]', '[Продукт]'];
+
+export const demoCategories: {
+  name: string;
+  text: string;
+  description: string;
+  products: string[];
+  href: string;
+}[] = [
+  { name: 'Грунты', text: '[Текст]', description: '[Описание]', products: demoProducts, href: '#' },
+  { name: 'Грунт-эмали', text: '[Текст]', description: '[Описание]', products: demoProducts, href: '#' },
+  { name: 'Эмали', text: '[Текст]', description: '[Описание]', products: demoProducts, href: '#' },
+  { name: 'NEOZRC', text: '[Текст]', description: '', products: demoProducts, href: '#' },
+  { name: 'Вспомогательные', text: '[Текст]', description: '', products: demoProducts, href: '#' },
 ];
 
 // Факты — из PRD.

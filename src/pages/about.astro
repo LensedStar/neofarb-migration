@@ -10,7 +10,6 @@ import VideoList from '@/components/VideoList.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { companyDocuments } from '@/lib/documents';
 import { getPage, getVideos } from '@/lib/pages';
-import type { Paint } from '@/lib/paint';
 import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 
 const page = await getPage('about');
@@ -18,7 +17,6 @@ const videos = await getVideos('about');
 const documents = await companyDocuments('ЧП «Неофарб»');
 const warehouse = (await getEntry('contacts', 'main'))?.data.warehouse;
 const hasWarehouse = Boolean(page.warehouse.text || page.warehouse.images.length || warehouse?.address);
-const yearPaints: Paint[] = ['yellow', 'oxide', 'blue', 'plum'];
 const hasProduction = Boolean(page.production.text || page.production.images.length);
 ---
 
@@ -26,20 +24,17 @@ const hasProduction = Boolean(page.production.text || page.production.images.len
   title="О компании «Неофарб»"
   description="ЧП «Неофарб»: история, своё производство цинконаполненных составов NEOZRC, склад и партнёр — завод ЭКОПОЛ."
 >
-  <PageHeader title="О компании" lead={page.intro} paint="pine" items={[{ label: 'Главная', href: '/' }]} current="О компании" />
+  <PageHeader title="О компании" lead={page.intro} items={[{ label: 'Главная', href: '/' }]} current="О компании" />
 
-  <div class="wrap" data-paint="pine">
+  <div class="wrap">
     {
       page.history.length > 0 && (
         <SideBlock title="История">
-          <ol class="grid md:grid-cols-2">
-            {page.history.map((item, index) => (
-              <li
-                class:list={['paint flex min-h-56 flex-col justify-between gap-6 p-6', index % 2 === 1 && 'md:mt-16']}
-                data-paint={yearPaints[index % yearPaints.length]}
-              >
-                <span class="text-mega font-bold [font-stretch:75%]">{item.year}</span>
-                <span class="text-lead font-medium">{item.text}</span>
+          <ol class="border-t border-line">
+            {page.history.map((item) => (
+              <li class="grid gap-1 border-b border-line py-5 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-8">
+                <span class="text-h3 font-semibold tabular-nums">{item.year}</span>
+                <span class="text-lead">{item.text}</span>
               </li>
             ))}
           </ol>
@@ -48,7 +43,7 @@ const hasProduction = Boolean(page.production.text || page.production.images.len
     }
     {
       hasProduction && (
-        <SideBlock title="Своё производство" tint>
+        <SideBlock title="Своё производство">
           {page.production.text && <p class="max-w-[70ch]">{page.production.text}</p>}
           <PhotoGrid images={page.production.images} wanted={['Линия NEOZRC', 'Лаборатория']} />
           <a href="/neozrc/" class="btn btn-dark mt-6">Составы NEOZRC</a>
@@ -103,5 +98,5 @@ const hasProduction = Boolean(page.production.text || page.production.images.len
       )
     }
   </div>
-  <PartnerSection />
+  <PartnerSection placement="about-partner" />
 </PageLayout>

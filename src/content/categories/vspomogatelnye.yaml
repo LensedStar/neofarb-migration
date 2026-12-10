@@ -2,5 +2,6 @@ name: "Вспомогательные"
 order: 4
 short: "Лак, антигравий, антисиликон, добавки" # TODO: черновик, утвердить
 description: "" # TODO: описания на сайте нет
-images: [] # TODO: фото категории
+images: # Сток Pexels, лицензия Pexels: https://www.pexels.com/photo/14615263/. TODO: заменить своим фото
+  - { file: "./vspomogatelnye.jpg", alt: "Окраска автомобильных деталей краскопультом в покрасочной камере" }
 oldPath: "/page73172205.html"

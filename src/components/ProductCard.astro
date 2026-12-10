@@ -1,30 +1,24 @@
 ---
-import type { Paint } from '@/lib/paint';
-
 interface Props {
   name: string;
   summary: string;
   href: string;
   /** Метки: 1К/2К, основа. */
   tags: string[];
-  paint: Paint;
-  /** Подпись категории на цветной полосе. */
+  /** Категория над названием. */
   category?: string;
   tdsHref?: string;
 }
 
-const { name, summary, href, tags, paint, category, tdsHref } = Astro.props;
+const { name, summary, href, tags, category, tdsHref } = Astro.props;
 const media = await Astro.slots.render('media');
 ---
 
-<article class="group flex h-full flex-col bg-white" data-paint={paint}>
-  {media?.trim() && <div class="paint-tint relative aspect-[4/3]" set:html={media} />}
-  <div class="paint flex min-h-10 items-center justify-between gap-4 pl-5 font-semibold">
-    <span class="py-2">{category}</span>
-    <span class="hiding h-10! w-24 shrink-0 self-stretch" style="--cover: 0" aria-hidden="true"></span>
-  </div>
-  <div class="flex grow flex-col border border-t-0 border-line p-5">
-    <h3 class="text-[1.5rem] leading-tight">
+<article class="group panel lift flex h-full flex-col overflow-hidden">
+  {media?.trim() && <div class="relative aspect-[4/3] overflow-hidden border-b border-line bg-surface" data-zoom set:html={media} />}
+  <div class="flex grow flex-col p-5">
+    {category && <p class="font-medium text-blue">{category}</p>}
+    <h3 class="mt-1">
       <a href={href} class="underline-offset-4 hover:underline">{name}</a>
     </h3>
     {summary && <p class="mt-2">{summary}</p>}
@@ -32,20 +26,22 @@ const media = await Astro.slots.render('media');
       tags.length > 0 && (
         <ul class="mt-4 flex flex-wrap gap-2" aria-label="Свойства">
           {tags.map((tag) => (
-            <li class="paint-tint px-2 py-0.5 font-semibold">{tag}</li>
+            <li class="rounded-sm bg-blue-soft px-2 font-medium text-blue">{tag}</li>
           ))}
         </ul>
       )
     }
-    <div class="mt-auto flex flex-wrap gap-x-5 pt-5">
-      <a href={href} class="link py-2 font-semibold" aria-label={`Подробнее: ${name}`}>Подробнее</a>
-      {
-        tdsHref && (
-          <a href={tdsHref} class="link py-2 font-semibold" aria-label={`TDS, PDF: ${name}`}>
-            TDS
-          </a>
-        )
-      }
+    <div class="mt-auto pt-5">
+      <div class="flex flex-wrap gap-x-5 border-t border-line pt-2">
+        <a href={href} class="link py-2 font-semibold" aria-label={`Подробнее: ${name}`}>Подробнее</a>
+        {
+          tdsHref && (
+            <a href={tdsHref} class="link py-2 font-semibold" aria-label={`TDS, PDF: ${name}`}>
+              TDS
+            </a>
+          )
+        }
+      </div>
     </div>
   </div>
 </article>

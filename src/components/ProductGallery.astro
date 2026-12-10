@@ -21,7 +21,7 @@ const items = [
   items.length > 0 && (
     <ul class="grid grid-cols-3 gap-3" aria-label="Фотографии">
       {items.map(({ image, label, index }) => (
-        <li class:list={['relative aspect-[4/3] bg-white', index === 0 && 'col-span-3']}>
+        <li class:list={['relative aspect-[4/3] overflow-hidden border border-line bg-white', index === 0 ? 'col-span-3 rounded-lg' : 'rounded-md']}>
           {image ? (
             <>
               <button type="button" popovertarget={`photo-${index}`} class="absolute inset-0 cursor-zoom-in" aria-label={`Увеличить: ${label}`}>
@@ -36,8 +36,8 @@ const items = [
                   class="absolute inset-0 size-full object-contain"
                 />
               </button>
-              <div id={`photo-${index}`} popover class="zoom on-dark bg-graphite text-white">
-                <button type="button" popovertarget={`photo-${index}`} popovertargetaction="hide" class="btn absolute top-2 right-2 z-10 bg-graphite text-white">
+              <div id={`photo-${index}`} popover class="zoom inverse">
+                <button type="button" popovertarget={`photo-${index}`} popovertargetaction="hide" class="btn btn-outline absolute top-2 right-2 z-10 bg-graphite text-white">
                   Закрыть
                 </button>
                 <Picture

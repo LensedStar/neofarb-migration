@@ -12,7 +12,7 @@ const { title, src, captions, credit } = Astro.props;
 ---
 
 <figure>
-  <div class="video relative aspect-video bg-graphite" data-src={src} data-title={title} data-captions={captions}>
+  <div class="video relative aspect-video overflow-hidden rounded-lg bg-graphite shadow-md" data-zoom data-src={src} data-title={title} data-captions={captions}>
     <slot name="poster" />
     {/* Без JavaScript ссылка просто открывает видео. */}
     <a href={src} class="absolute inset-0 flex items-end p-4">

@@ -16,6 +16,8 @@ const products = readdirSync(join(root, 'src/content/products')).map((file) => {
 
 const mb = (count) => Buffer.alloc(count * 1024 * 1024);
 const headings = (html) => [...html.matchAll(/<h([12])[^>]*>([^<]*)</g)].map((match) => match[2].trim());
+// Текст страницы без тегов: FactStrip оборачивает каждое слово значения в <span>.
+const plain = (html) => html.replace(/<[^>]+>/g, '');
 
 describe('боевая сборка', () => {
   const sandbox = createSandbox('site');
@@ -141,11 +143,13 @@ describe('боевая сборка', () => {
     // Нет кейсов и видео — нет заголовков над пустотой.
     assert.deepEqual(headings(main('/')), [
       'Промышленные покрытия для защиты металла',
-      'Каталог',
+      'Поставляем покрытия для промышленности — от грунта до финишной эмали',
+      'О нас',
       'NEOZRC: наши цинконаполненные составы',
       'Отрасли применения',
       'Как работаем',
       'Партнёр: завод ЭКОПОЛ',
+      'Наши партнёры',
       'Запросить КП',
     ]);
   });
@@ -210,7 +214,7 @@ describe('боевая сборка', () => {
 
   test('ISO ЭКОПОЛ не публикуем без разрешения', () => {
     for (const file of files.filter((name) => name.endsWith('.html'))) {
-      assert.doesNotMatch(readFileSync(join(dist, file), 'utf8'), /ISO\s*(9001|14001)/, file);
+      assert.doesNotMatch(plain(readFileSync(join(dist, file), 'utf8')), /ISO\s*(9001|14001)/, file);
     }
   });
 
@@ -242,6 +246,14 @@ describe('превью', () => {
       assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
     }
   });
+
+  // В боевой сборке их не пропустит тест «ISO ЭКОПОЛ не публикуем без разрешения».
+  test('факты ЭКОПОЛ без разрешения видны на превью, с подписью', () => {
+    for (const url of ['/', '/about/']) {
+      const html = plain(readFileSync(join(dist, url, 'index.html'), 'utf8'));
+      for (const text of ['ISO 9001', 'ISO 14001', 'Данные завода ЭКОПОЛ']) assert.ok(html.includes(text), `${url}: ${text}`);
+    }
+  });
 });
 
 describe('страницы с данными', () => {
@@ -256,6 +268,12 @@ describe('страницы с данными', () => {
     }, readFileSync(join(root, path), 'utf8'));
   const video = (placement) =>
     `title: "Тестовый ролик ${placement}"\nsrc: "/videos/test.mp4"\nposter: "./t.png"\ncaptions: "/videos/test.vtt"\nowner: "ООО «ЭКОПОЛ»"\nplacement: [${placement}]\nconsent: true\n`;
+  // В одном месте — один ролик, поэтому настоящие ролики снимаем с мест, иначе тестовые с ними столкнутся.
+  const realVideos = Object.fromEntries(
+    readdirSync(join(root, 'src/content/videos'))
+      .filter((file) => file.endsWith('.yaml'))
+      .map((file) => [`src/content/videos/${file}`, edit(`src/content/videos/${file}`, [/^placement: .*$/m, 'placement: []'])]),
+  );
 
   before(async () => {
     sandbox.clean();
@@ -278,6 +296,8 @@ describe('страницы с данными', () => {
           'src/content/pages/home.yaml',
           [/^images: .*$/m, 'images: [{ file: "./t.png", alt: "Тестовый постер" }]'],
           [/^heroVideo: .*$/m, 'heroVideo: "/videos/hero.mp4"'],
+          [/^heroCaption: .*$/m, 'heroCaption: "Тестовая подпись петли"'],
+          [/^ {2}companies: .*$/m, '  companies: [{ name: "Тестовая фирма", images: [], consent: true }]'],
         ),
         'src/content/pages/t.png': png,
         'src/content/pages/about.yaml': edit('src/content/pages/about.yaml', [
@@ -286,10 +306,11 @@ describe('страницы с данными', () => {
         ]),
         'src/content/cases/test.yaml':
           'title: "Тестовый объект"\nclient: "Тест"\ntask: "Тест"\nsystem: "Тест"\nimages: []\nconsent: true\n',
+        ...realVideos,
         'src/content/videos/t.png': png,
         'src/content/videos/product.yaml': video('').replace('Тестовый ролик ', 'Ролик продукта'),
-        'src/content/videos/home.yaml': video('home'),
-        'src/content/videos/partner.yaml': video('partner'),
+        'src/content/videos/home-partner.yaml': video('home-partner'),
+        'src/content/videos/about-partner.yaml': video('about-partner'),
         'src/content/videos/neozrc.yaml': video('neozrc'),
         'src/content/videos/about.yaml': video('about'),
         'src/content/documents/iso.yaml':
@@ -313,7 +334,7 @@ describe('страницы с данными', () => {
 
   test('главная показывает кейсы, видео и сравнение NEOZRC', () => {
     const html = main('/');
-    for (const text of ['Кейсы и клиенты', 'Тестовый объект', 'О нас на видео', 'Плотность, г/см³', 'Видео: ООО «ЭКОПОЛ»']) {
+    for (const text of ['Кейсы и клиенты', 'Тестовый объект', 'Наши партнёры', 'Тестовая фирма','Плотность, г/см³', 'Видео: ООО «ЭКОПОЛ»']) {
       assert.ok(html.includes(text), text);
     }
   });
@@ -352,16 +373,28 @@ describe('страницы с данными', () => {
     }
   });
 
-  test('петля: постер, адрес файла и кнопка паузы, в HTML самого видео нет', () => {
+  test('петля: постер, подпись, адрес файла и кнопка паузы, в HTML самого видео нет', () => {
     const html = main('/');
     assert.ok(html.includes('data-hero-video="/videos/hero.mp4"'));
     assert.ok(html.includes('alt="Тестовый постер"'));
+    assert.match(html, /<figcaption[^>]*>Тестовая подпись петли<\/figcaption>/);
     assert.ok(html.includes('Остановить видео'));
     assert.doesNotMatch(html, /<video/);
   });
 
-  test('видео продукта выводится на его странице и не выводится на других', () => {
-    assert.ok(main('/catalog/emali/indopur/').includes('Ролик продукта'));
+  test('блок ЭКОПОЛ на главной и в «О компании» показывает каждый свой ролик', () => {
+    assert.ok(main('/').includes('Тестовый ролик home-partner'));
+    assert.ok(!main('/').includes('Тестовый ролик about-partner'));
+    assert.ok(main('/about/').includes('Тестовый ролик about-partner'));
+    assert.ok(!main('/about/').includes('Тестовый ролик home-partner'));
+  });
+
+  test('видео продукта выводится в «Нанесении» и не выводится на других страницах', () => {
+    const html = main('/catalog/emali/indopur/');
+    const start = html.indexOf('>Нанесение<');
+    const section = html.slice(start, html.indexOf('<h2', start));
+    assert.ok(start > 0 && section.includes('Ролик продукта'), 'ролик внутри «Нанесения»');
+    assert.ok(!headings(html).includes('Видео'), 'отдельного блока «Видео» нет');
     assert.ok(!main('/catalog/emali/indopur-hs/').includes('Ролик продукта'));
     assert.ok(!main('/').includes('Ролик продукта'));
   });

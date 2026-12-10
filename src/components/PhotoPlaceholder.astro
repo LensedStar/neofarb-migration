@@ -1,6 +1,5 @@
 ---
-// Заглушка вместо фото. Заполняет родителя с position: relative. Цвет берёт у ближайшего data-paint.
-// Только вне боевой сборки.
+// Заглушка вместо фото. Заполняет родителя с position: relative. Только вне боевой сборки.
 interface Props {
   label: string;
   /** Подпись сверху, если внизу стоит заголовок. */
@@ -10,35 +9,29 @@ interface Props {
 const { label, top = false } = Astro.props;
 ---
 
-<span class:list={['placeholder paint-tint absolute inset-0 flex p-1 text-graphite', top ? 'items-start' : 'items-end']} data-placeholder>
-  <span class="relative z-10 bg-white px-1 leading-tight">{label}</span>
+<span class:list={['placeholder absolute inset-0 flex p-2 text-graphite', top ? 'items-start' : 'items-end']} data-placeholder>
+  <span class="rounded-sm bg-white px-2 leading-tight">{label}</span>
 </span>
 
 <style>
-  /* Выкраска на шашечной карте укрывистости. */
-  .placeholder::before,
-  .placeholder::after {
-    position: absolute;
-    top: 22%;
-    bottom: 34%;
-    content: '';
+  /*
+   * Матовое стекло, как дымка в шапке страницы (haze): место под фото, а не само фото.
+   * Холодный свет синей стали из правого верхнего угла, слабый отсвет из нижнего левого,
+   * диагональный блик и светлая кромка по краю. Штриховки нет: она занята металлом в разрезе (metal).
+   */
+  .placeholder {
+    background:
+      linear-gradient(115deg, transparent 34%, color-mix(in srgb, var(--color-white) 60%, transparent) 48%, transparent 62%),
+      radial-gradient(farthest-corner at 100% 0%, color-mix(in srgb, var(--color-blue) 22%, transparent), transparent 72%),
+      radial-gradient(farthest-corner at 0% 100%, color-mix(in srgb, var(--color-blue) 8%, transparent), transparent 60%),
+      var(--color-surface);
   }
 
   .placeholder::before {
-    right: 10%;
-    left: 34%;
-    background: conic-gradient(
-        var(--color-graphite) 25%,
-        var(--color-white) 0 50%,
-        var(--color-graphite) 0 75%,
-        var(--color-white) 0
-      )
-      0 0 / 1.25rem 1.25rem;
-  }
-
-  .placeholder::after {
-    right: 34%;
-    left: 10%;
-    background: var(--paint);
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--color-white) 70%, transparent);
+    pointer-events: none;
   }
 </style>

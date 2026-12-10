@@ -77,7 +77,7 @@ notes:
     - "Перед форсированной сушкой необходима выдержка в течение 10-15 минут. Время сушки зависит от толщины пленки, температуры окружающей среды и относительной влажности воздуха."
 extra: [] # в TDS нет
 images: [] # TODO: фото тары, покрытия, нанесения, объекта
-videos: [] # TODO
+videos: [ecopol-epiprimer-indopur]
 documents:
   - { type: TDS, file: "indopur-tds.pdf", version: "", date: "" } # TODO: версия и дата
 sourceDriveId: "1UZyaAea9BE2k-btHbe0dpFfgddLEINp9"

@@ -10,7 +10,18 @@ export async function assertContentIntegrity(): Promise<void> {
 
   const products = await getCollection('products');
   const slugs = new Set(products.map((product) => product.id));
-  const videos = new Set((await getCollection('videos')).map((video) => video.id));
+  const videoEntries = await getCollection('videos');
+  const videos = new Set(videoEntries.map((video) => video.id));
+
+  // Ролики разносим по разделам, а не ставим списком в один блок.
+  const slots = new Map<string, string[]>();
+  for (const video of videoEntries) {
+    for (const place of video.data.placement) slots.set(place, [...(slots.get(place) ?? []), video.id]);
+  }
+  for (const [place, ids] of slots) {
+    if (ids.length > 1) problems.push(`videos: в месте «${place}» несколько роликов (${ids.join(', ')}), в одном месте — один ролик`);
+  }
+
   for (const product of products) {
     for (const next of product.data.nextCoats) {
       if (next.product && !slugs.has(next.product.id)) {

@@ -1,26 +1,28 @@
 ---
-import type { Paint } from '@/lib/paint';
-
+// Факты в ячейках: значение крупно, пояснение под ним.
 interface Props {
   facts: { value: string; text: string }[];
   label?: string;
+  /** lg — для коротких значений вроде «До 400 °C». */
+  size?: 'md' | 'lg';
 }
 
-const { facts, label = 'Факты о компании' } = Astro.props;
-const paints: Paint[] = ['yellow', 'blue', 'pine', 'oxide'];
+const { facts, label = 'Факты о компании', size = 'md' } = Astro.props;
+const columns = { 1: '', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3' }[facts.length] ?? 'md:grid-cols-2 xl:grid-cols-4';
 ---
 
 {
   facts.length > 0 && (
-    <section aria-label={label}>
-      <dl class="grid md:grid-cols-2">
-        {facts.map((fact, index) => (
-          <div class="paint flex flex-col px-4 py-8 md:px-8 md:py-12 md:odd:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]" data-paint={paints[index % paints.length]}>
-            <dt class="order-2 mt-3 max-w-[30ch] text-lead leading-snug font-medium">{fact.text}</dt>
-            <dd class="text-mega font-bold [font-stretch:75%]">{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <dl class:list={['cells', columns]} aria-label={label}>
+      {facts.map((fact) => (
+        <div class="flex flex-col p-5 md:p-6">
+          <dt class="order-2 mt-2 text-steel">{fact.text}</dt>
+          <dd class:list={['font-semibold text-blue tabular-nums', size === 'lg' ? 'text-figure' : 'text-h3']}>
+            {/* Слова не рвём по дефису: номер ТУ читается целиком. */}
+            {fact.value.split(' ').map((word) => <Fragment><span class="inline-block">{word}</span>{' '}</Fragment>)}
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }

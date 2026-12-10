@@ -1,6 +1,6 @@
 ---
 import CaseCard from '@/components/CaseCard.astro';
-import CategoryFan from '@/components/CategoryFan.astro';
+import CategoryGrid from '@/components/CategoryGrid.astro';
 import DocumentList from '@/components/DocumentList.astro';
 import FactStrip from '@/components/FactStrip.astro';
 import FilterPanel from '@/components/FilterPanel.astro';
@@ -13,11 +13,9 @@ import SpecTable from '@/components/SpecTable.astro';
 import SpecTiles from '@/components/SpecTiles.astro';
 import SystemStack from '@/components/SystemStack.astro';
 import VideoFacade from '@/components/VideoFacade.astro';
-import type { Paint } from '@/lib/paint';
 import { demoCategories, demoDocuments, demoFacts, demoFilters, demoPartnerDocuments } from './data';
 import DemoLayout from './DemoLayout.astro';
 
-const paints: Paint[] = ['oxide', 'pine', 'blue', 'plum', 'zinc', 'yellow', 'graphite'];
 const base = [
   ['graphite', '#1C2329', 'bg-graphite'],
   ['steel', '#52616F', 'bg-steel'],
@@ -25,45 +23,65 @@ const base = [
   ['line', '#D3D8DC', 'bg-line'],
   ['accent', '#C2470F', 'bg-accent'],
   ['accent-dark', '#9C380B', 'bg-accent-dark'],
+  ['accent-soft', '#FBEEE7', 'bg-accent-soft'],
+  ['blue', '#1F5C86', 'bg-blue'],
+  ['blue-soft', '#E7EFF5', 'bg-blue-soft'],
+  ['navy', '#11304A', 'bg-navy'],
+];
+const shadows = [
+  ['sm', 'shadow-sm', 'карточка в покое: panel, cells'],
+  ['md', 'shadow-md', 'видео, кружки поверх линий'],
+  ['lg', 'shadow-lg', 'карточка под курсором, главное фото'],
+  ['accent', 'shadow-accent', 'главная кнопка'],
 ];
 ---
 
 <DemoLayout title="Компоненты">
-  <PageHeader title="Компоненты" lead="PageHeader: заголовок страницы на краске." paint="plum" items={[{ label: 'Главная', href: '/' }]} current="Компоненты" />
+  <PageHeader title="Компоненты" lead="PageHeader: заголовок страницы, крошки и вводный текст." items={[{ label: 'Главная', href: '/' }]} current="Компоненты" />
   <div class="wrap">
-    <SideBlock title="Краски">
-      <ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
-        {
-          paints.map((paint) => (
-            <li data-paint={paint}>
-              <span class="paint flex h-24 items-end p-3 font-semibold">{paint}</span>
-              <span class="hiding block" />
-              <span class="paint-tint block h-8" />
-            </li>
-          ))
-        }
-      </ul>
-      <p class="mt-4">Категории: oxide — грунты, pine — грунт-эмали, blue — эмали, plum — вспомогательные, zinc — NEOZRC.</p>
-    </SideBlock>
-    <SideBlock title="Основные цвета">
+    <SideBlock title="Цвета">
       <ul class="grid grid-cols-2 gap-4 md:grid-cols-3">
         {
           base.map(([name, value, className]) => (
             <li>
-              <span class:list={['block h-16 border border-line', className]} />
+              <span class:list={['block h-16 rounded-lg border border-line', className]} />
               <span class="mt-2 block font-semibold">{name}</span>
               <span class="block text-steel">{value}</span>
             </li>
           ))
         }
       </ul>
+      <p class="mt-4 max-w-[60ch]">
+        Один акцент — для главной кнопки, текущего пункта и фокуса. Синяя сталь — для цифр, меток и шапок таблиц, не для действий. Navy —
+        только в градиенте тёмных блоков. У категорий своего цвета нет.
+      </p>
+    </SideBlock>
+    <SideBlock title="Тени">
+      <ul class="grid grid-cols-2 gap-6 md:grid-cols-4">
+        {
+          shadows.map(([name, className, use]) => (
+            <li>
+              <span class:list={['block h-20 rounded-lg bg-white', className]} />
+              <span class="mt-3 block font-semibold">{name}</span>
+              <span class="block text-steel">{use}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </SideBlock>
+    <SideBlock title="Скругления">
+      <ul class="flex flex-wrap gap-6">
+        <li><span class="block size-20 rounded-sm border border-steel bg-surface" /><span class="mt-2 block">sm, 4 px — метки</span></li>
+        <li><span class="block size-20 rounded-md border border-steel bg-surface" /><span class="mt-2 block">md, 8 px — кнопки, поля</span></li>
+        <li><span class="block size-20 rounded-lg border border-steel bg-surface" /><span class="mt-2 block">lg, 12 px — карточки, таблицы, фото</span></li>
+      </ul>
     </SideBlock>
     <SideBlock title="Текст">
-      <p class="text-mega font-bold [font-stretch:75%]">1200</p>
-      <p class="mt-4 text-h1 font-bold [font-stretch:80%]">Заголовок 1</p>
-      <p class="mt-4 text-h2 font-bold [font-stretch:80%]">Заголовок 2</p>
-      <p class="mt-4 text-h3 font-bold [font-stretch:80%]">Заголовок 3</p>
-      <p class="mt-4 text-lead">Вводный текст: IBM Plex Sans, 19 px</p>
+      <p class="text-figure font-semibold tabular-nums">1200</p>
+      <p class="mt-4 text-h1 font-semibold">Заголовок 1</p>
+      <p class="mt-4 text-h2 font-semibold">Заголовок 2</p>
+      <p class="mt-4 text-h3 font-semibold">Заголовок 3</p>
+      <p class="mt-4 text-lead">Вводный текст: IBM Plex Sans, 18 px</p>
       <p class="mt-4">Основной текст: 16 px. Мельче не используем.</p>
     </SideBlock>
     <SideBlock title="Кнопки и ссылки">
@@ -71,26 +89,26 @@ const base = [
         <a href="#" class="btn btn-primary">Основная</a>
         <a href="#" class="btn btn-dark">Тёмная</a>
         <a href="#" class="btn btn-outline">Вторая</a>
-        <span class="paint p-3" data-paint="blue"><a href="#" class="btn btn-light">На краске</a></span>
+        <span class="inverse flex gap-3 rounded-lg p-3"><a href="#" class="btn btn-light">На тёмном</a><a href="#" class="btn btn-outline">Вторая</a></span>
         <a href="#" class="link">Ссылка</a>
       </div>
     </SideBlock>
-    <SideBlock title="CategoryFan">
-      <CategoryFan items={demoCategories} />
+    <SideBlock title="CategoryGrid">
+      <CategoryGrid items={demoCategories} />
     </SideBlock>
     <SideBlock title="FilterPanel и ProductCard">
       <div class="grid gap-8 xl:grid-cols-[16rem_minmax(0,1fr)]">
         <FilterPanel groups={demoFilters} />
         <div class="grid content-start gap-6 md:grid-cols-2">
-          <ProductCard name="[Продукт]" summary="[Назначение]" href="#" tags={['[1К]', '[Основа]']} paint="oxide" category="Грунты" tdsHref="#">
+          <ProductCard name="[Продукт]" summary="[Назначение]" href="#" tags={['[1К]', '[Основа]']} category="Грунты" tdsHref="#">
             <PhotoPlaceholder slot="media" label="Фото тары" />
           </ProductCard>
-          <ProductCard name="[Продукт без данных]" summary="" href="#" tags={[]} paint="blue" category="Эмали" />
+          <ProductCard name="[Продукт без данных]" summary="" href="#" tags={[]} category="Эмали" />
         </div>
       </div>
     </SideBlock>
     <SideBlock title="SpecTiles и SpecTable">
-      <div data-paint="pine">
+      <div>
         <SpecTiles specs={[{ name: '[Показатель 1]', value: '00', unit: '%' }, { name: '[Показатель 2]', value: '00–00', unit: 'ед.' }]} />
       </div>
       <div class="mt-6">
@@ -127,5 +145,5 @@ const base = [
       <LeadForm id="demo-success" state="success" />
     </SideBlock>
   </div>
-  <FactStrip facts={demoFacts} />
+  <div class="wrap pb-16"><FactStrip facts={demoFacts} /></div>
 </DemoLayout>

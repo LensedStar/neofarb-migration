@@ -1,7 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
 import { catalogItem, componentsLabel, getCategories, productUrl, tdsHref, type Product } from '@/lib/catalog';
-import { categoryPaint } from '@/lib/paint';
 import type { FilterGroup } from '@/lib/types';
 import { PRODUCT_PHOTOS, SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 import FilterLayout from './FilterLayout.astro';
@@ -24,16 +23,15 @@ const names = new Map((await getCategories()).map((item) => [item.id, item.data.
   title="Продукты"
   empty="По этим условиям продуктов нет"
 >
-  <ul class="grid gap-6 md:grid-cols-2 xl:grid-cols-3" data-filter-list>
+  <ul class="grid gap-6 md:grid-cols-2 xl:grid-cols-3" data-filter-list data-reveal="items">
     {
-      products.map((product) => (
-        <li data-item={JSON.stringify(catalogItem(product))}>
+      products.map((product, index) => (
+        <li data-item={JSON.stringify(catalogItem(product))} style={`--i: ${index % 3}`}>
           <ProductCard
             name={product.data.name}
             summary={product.data.summary}
             href={productUrl(product)}
             tags={[componentsLabel(product.data.components), product.data.base].filter(Boolean)}
-            paint={categoryPaint(product.data.category)}
             category={names.get(product.data.category)}
             tdsHref={tdsHref(product)}
           >

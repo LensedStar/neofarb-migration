@@ -1,0 +1,101 @@
+---
+// Категории каталога: фото, название, подпись, описание и продукты.
+// Описание и список продуктов — с 768 px: в узкой колонке рядом с фото на телефоне им тесно.
+// На широком экране по три в ряд, неполный последний ряд растягивается на всю ширину.
+// Фото во всех рядах одной высоты: у широких карточек пропорция вытянутее.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
+
+interface Props {
+  items: {
+    name: string;
+    text: string;
+    /** Пустое — абзаца нет. */
+    description: string;
+    /** Названия продуктов категории. */
+    products: string[];
+    href: string;
+    image?: { file: ImageMetadata; alt: string };
+  }[];
+}
+
+const { items } = Astro.props;
+// Карточек в последнем неполном ряду: на xl ряд из трёх (сетка 6 колонок), на md из двух.
+const rest = items.length % 3;
+const cards = items.map((item, index) => {
+  const inRest = index >= items.length - rest;
+  const span = inRest ? 6 / rest : 2;
+  return {
+    ...item,
+    span,
+    /** Одна в ряду на md: фото слева, а не сверху. */
+    mdWide: items.length % 2 === 1 && index === items.length - 1,
+    /** Номер в ряду на xl — для лесенки при прокрутке. */
+    column: inRest ? index - (items.length - rest) : index % 3,
+  };
+});
+// Полные строки: Tailwind находит классы только целиком.
+const spanClass = { 2: 'xl:col-span-2', 3: 'xl:col-span-3', 6: 'xl:col-span-6' } as Record<number, string>;
+const photoClass = {
+  2: 'xl:w-auto xl:aspect-[4/3] xl:border-b xl:border-r-0',
+  3: 'xl:w-auto xl:aspect-[2/1] xl:border-b xl:border-r-0',
+  6: 'xl:w-1/2 xl:aspect-[2/1] xl:border-r xl:border-b-0',
+} as Record<number, string>;
+const photoSize = { 2: '25rem', 3: '38rem', 6: '38rem' } as Record<number, string>;
+---
+
+<ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-6 xl:gap-6" data-reveal="items">
+  {
+    cards.map((item) => (
+      <li class:list={[spanClass[item.span], item.mdWide && 'md:col-span-2']} style={`--i: ${item.column}`}>
+        <a
+          href={item.href}
+          class:list={[
+            'group panel lift flex h-full overflow-hidden',
+            !item.mdWide && 'md:flex-col',
+            item.span === 6 ? 'xl:flex-row' : 'xl:flex-col',
+          ]}
+        >
+          {(item.image || SHOW_PLACEHOLDERS) && (
+            <span
+              class:list={[
+                'relative order-last w-28 shrink-0 overflow-hidden border-l border-line bg-surface md:order-first md:aspect-[2/1] md:border-l-0',
+                item.mdWide ? 'md:w-1/2 md:border-r' : 'md:w-auto md:border-b',
+                photoClass[item.span],
+              ]}
+              data-zoom
+            >
+              {item.image ? (
+                <Picture
+                  src={item.image.file}
+                  alt={item.image.alt}
+                  formats={['avif', 'webp']}
+                  widths={[320, 640, 960, 1280]}
+                  sizes={`(width >= 80rem) ${photoSize[item.span]}, (width >= 48rem) 45vw, 7rem`}
+                  class="absolute inset-0 size-full object-cover"
+                />
+              ) : (
+                <PhotoPlaceholder label="Фото категории" />
+              )}
+            </span>
+          )}
+          <span class="flex grow flex-col gap-2 p-4 md:p-6 xl:p-8">
+            <span class="text-h3 font-semibold underline-offset-4 group-hover:underline">{item.name}</span>
+            <span class="max-w-[40ch] text-lead text-steel">{item.text}</span>
+            {item.description && <span class="mt-2 hidden max-w-[60ch] md:block">{item.description}</span>}
+            <span class="mt-auto flex flex-col gap-4 pt-4">
+              {item.products.length > 0 && (
+                <span class="hidden border-t border-line pt-4 text-steel md:block">{item.products.join(', ')}</span>
+              )}
+              <svg viewBox="0 0 20 20" class="size-6 shrink-0 self-end text-blue" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" data-nudge>
+                <path d="M3 10h13M11 5l5 5-5 5" />
+              </svg>
+            </span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

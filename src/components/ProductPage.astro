@@ -4,7 +4,6 @@ import { getImage } from 'astro:assets';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { categoryUrl, componentsLabel, getCategories, getProducts, productUrl, tdsHref, type Product } from '@/lib/catalog';
 import { productDocuments } from '@/lib/documents';
-import { categoryPaint } from '@/lib/paint';
 import { SHOW_PLACEHOLDERS } from '@/lib/placeholders';
 import Breadcrumbs from './Breadcrumbs.astro';
 import DocumentList from './DocumentList.astro';
@@ -37,7 +36,6 @@ const documents = productDocuments(product);
 const tds = tdsHref(product);
 const image = data.images[0];
 
-const paint = categoryPaint(data.category);
 const hasGallery = Boolean(image) || SHOW_PLACEHOLDERS;
 const facts = [
   ['Бренд', data.brand],
@@ -79,41 +77,35 @@ const schema = {
 
 <PageLayout title={title} description={description} product={data.name} image={image?.file}>
   <JsonLd data={schema} />
-  <div data-paint={paint}>
-    <div data-page-paint>
-    <div class="paint">
-      <div class="wrap pt-4"><Breadcrumbs items={breadcrumbs} current={data.name} /></div>
-      <div class:list={['wrap grid gap-8 pt-8 pb-10 xl:pb-14', hasGallery && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16']}>
-        <div>
-          <h1>{data.name}</h1>
-          {data.summary && <p class="mt-5 max-w-[50ch] text-lead font-medium">{data.summary}</p>}
-          <dl class="mt-8 flex flex-wrap gap-3">
-            {
-              facts.map(([term, value]) => (
-                <div class="border-2 border-current px-4 py-2">
-                  <dt>{term}</dt>
-                  <dd class="text-h3 leading-tight font-bold [font-stretch:80%]">{value}</dd>
+  <div class="haze border-b border-line">
+    <div class="wrap pt-4"><Breadcrumbs items={breadcrumbs} current={data.name} /></div>
+    <div class:list={['wrap grid grid-cols-[minmax(0,1fr)] gap-8 pt-6 pb-10 md:pb-12', hasGallery &&'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16']}>
+      <div>
+        <h1 data-enter="0">{data.name}</h1>
+        {data.summary && <p class="mt-4 max-w-[60ch] text-lead" data-enter="1">{data.summary}</p>}
+        {
+          facts.length > 0 && (
+            <dl class="cells mt-6 max-w-xl grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]" aria-label="Кратко" data-enter="2">
+              {facts.map(([term, value]) => (
+                <div class="px-4 py-3">
+                  <dt class="text-steel">{term}</dt>
+                  <dd class="text-h3 font-semibold">{value}</dd>
                 </div>
-              ))
-            }
-          </dl>
-          <div class="mt-8 flex flex-col gap-3 md:flex-row">
-            <a href="#request" class="btn btn-light">Запросить КП</a>
-            {tds && <a href={tds} class="btn btn-outline">Скачать TDS</a>}
-          </div>
+              ))}
+            </dl>
+          )
+        }
+        <div class="mt-8 flex flex-col gap-3 md:flex-row" data-enter="3">
+          <a href="#request" class="btn btn-primary">Запросить КП</a>
+          {tds && <a href={tds} class="btn btn-outline bg-white">Скачать TDS</a>}
         </div>
-        {/* На широком экране галерея выходит за край краски на белое поле. */}
-        {hasGallery && <div class="relative z-10 xl:-mb-40"><ProductGallery images={data.images} /></div>}
       </div>
-    </div>
-    <div class="hiding" aria-hidden="true"></div>
-    </div>
-    <div class:list={['wrap pt-8', hasGallery && 'xl:min-h-32']}>
-      <div class:list={[hasGallery && 'xl:w-[calc((100%-4rem)*7/12)]']}><SpecTiles specs={data.specs} /></div>
+      {hasGallery && <ProductGallery images={data.images} />}
     </div>
   </div>
+  <div class="wrap pt-8 empty:hidden" data-enter="4"><SpecTiles specs={data.specs} /></div>
 
-  <div class="wrap pt-4" data-paint={paint}>
+  <div class="wrap pt-4">
     {
       has.description && (
         <SideBlock title="Описание и свойства">
@@ -130,7 +122,7 @@ const schema = {
     }
     {
       data.specs.length > 0 && (
-        <SideBlock title="Технические показатели" tint>
+        <SideBlock title="Технические показатели">
           <SpecTable
             caption="Технические показатели"
             columns={['Показатель', 'Значение', 'Единица', 'Стандарт']}
@@ -169,7 +161,7 @@ const schema = {
     }
     {
       has.application && (
-        <SideBlock title="Нанесение" tint>
+        <SideBlock title="Нанесение">
           <div class="space-y-8">
             {(thinner || data.hardeners.length > 0) && (
               <dl class="grid gap-x-8 gap-y-3 md:grid-cols-2">
@@ -221,6 +213,8 @@ const schema = {
                 <TdsNotes notes={data.notes.application} />
               </div>
             )}
+            {/* Ролик показываем рядом с тем, что он объясняет, а не отдельным блоком в конце. */}
+            {videos.length > 0 && <div class="max-w-4xl"><VideoList videos={videos} /></div>}
             {(data.drying.length > 0 || (data.notes.drying ?? []).length > 0) && (
               <div>
                 <h3 class="mb-2">Сушка</h3>
@@ -276,7 +270,7 @@ const schema = {
       )
     }
     {
-      videos.length > 0 && (
+      !has.application && videos.length > 0 && (
         <SideBlock title="Видео">
           <VideoList videos={videos} />
         </SideBlock>
@@ -284,7 +278,7 @@ const schema = {
     }
     {
       documents.length > 0 && (
-        <SideBlock title="Документы" id="documents" tint>
+        <SideBlock title="Документы" id="documents">
           <DocumentList documents={documents} />
         </SideBlock>
       )

@@ -9,21 +9,21 @@ interface Props {
 const { id, product = '', state = 'default' } = Astro.props;
 const invalid = state === 'error';
 const field =
-  'mt-2 block min-h-12 w-full border border-steel bg-white px-3 py-2 aria-invalid:border-2 aria-invalid:border-accent';
+  'mt-2 block min-h-12 w-full rounded-md border border-steel bg-white px-3 py-2 aria-invalid:border-2 aria-invalid:border-accent';
 const errorProps = (name: string) =>
   invalid ? { 'aria-invalid': 'true' as const, 'aria-describedby': `${id}-${name}-error` } : {};
 ---
 
 {
   state === 'success' ? (
-    <div role="status" class="border-l-4 border-graphite bg-surface p-6">
+    <div role="status" class="rounded-lg border border-line bg-surface p-6">
       <p class="text-h3 font-semibold">Заявка отправлена</p>
       <p class="mt-2">Ответим по контакту, который вы указали.</p>
     </div>
   ) : (
     <form method="post" class="grid gap-5 md:grid-cols-2" aria-label="Заявка" data-lead-form>
       {invalid && (
-        <p role="alert" class="border-l-4 border-accent bg-surface p-4 font-semibold md:col-span-2">
+        <p role="alert" class="rounded-lg border-2 border-accent bg-surface p-4 font-semibold md:col-span-2">
           Заявка не отправлена. Проверьте отмеченные поля.
         </p>
       )}

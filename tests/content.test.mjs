@@ -21,9 +21,10 @@ const phone = (number, main) => `  - { department: "Тест", number: "${number
 const withPhones = (...phones) => swap(contacts, 'phones: []', `phones:\n${phones.join('')}`);
 
 const png = readFileSync(join(root, 'tests/fixtures/pixel.png'));
-const videoCase = (src, captions) => ({
+// Без места на сайте: настоящий ролик в том же месте сломал бы сборку не по той причине.
+const videoCase = (src, captions, placement = '', name = 'test') => ({
   'src/content/videos/t.png': png,
-  'src/content/videos/test.yaml': `title: "Т"\nsrc: "${src}"\nposter: "./t.png"\ncaptions: "${captions}"\nowner: "ЧП «Неофарб»"\nplacement: [home]\nconsent: true\n`,
+  [`src/content/videos/${name}.yaml`]: `title: "Т"\nsrc: "${src}"\nposter: "./t.png"\ncaptions: "${captions}"\nowner: "ЧП «Неофарб»"\nplacement: [${placement}]\nconsent: true\n`,
   'public/videos/t.mp4': 'mp4',
   'public/videos/t.vtt': 'WEBVTT',
 });
@@ -101,7 +102,7 @@ const invalid = {
     {
       'src/content/videos/t.png': readFileSync(join(root, 'tests/fixtures/pixel.png')),
       'src/content/videos/test.yaml':
-        'title: "Т"\nsrc: "/t.mp4"\nposter: "./t.png"\ncaptions: "/videos/t.vtt"\nowner: "ООО «ЭКОПОЛ»"\nplacement: [home]\nconsent: false\n'.replace('/t.mp4', '/videos/t.mp4'),
+        'title: "Т"\nsrc: "/t.mp4"\nposter: "./t.png"\ncaptions: "/videos/t.vtt"\nowner: "ООО «ЭКОПОЛ»"\nplacement: [about]\nconsent: false\n'.replace('/t.mp4', '/videos/t.mp4'),
       'public/videos/t.mp4': 'mp4',
       'public/videos/t.vtt': 'WEBVTT',
     },
@@ -112,6 +113,14 @@ const invalid = {
   'нет файла субтитров': [videoCase('/videos/t.mp4', '/videos/missing.vtt'), /captions/],
   'видео с Google Drive': [videoCase('https://drive.google.com/file/d/x/preview', ''), /не Google Drive/],
   'видео по http': [videoCase('http://example.com/embed', ''), /https-адрес/],
+  'фирма-партнёр без согласия': [
+    { 'src/content/pages/home.yaml': home.replace(/^ {2}companies: .*$/m, '  companies: [{ name: "Т", images: [], consent: false }]') },
+    /письменного согласия/,
+  ],
+  'два ролика в одном месте': [
+    { ...videoCase('https://example.com/embed/1', '', 'neozrc'), ...videoCase('https://example.com/embed/2', '', 'neozrc', 'second') },
+    /в одном месте — один ролик/,
+  ],
   'петля тяжелее 3 МБ': [heroCase(3 * 1024 * 1024 + 1, true), /не тяжелее 3 МБ/],
   'петля без постера': [heroCase(10, false), /должен быть постер/],
   'битая ссылка на видео продукта': [

@@ -3,14 +3,13 @@ import { getEntry } from 'astro:content';
 import PageHeader from '@/components/PageHeader.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { formatPhone } from '@/lib/format';
-import type { Paint } from '@/lib/paint';
 
 const contacts = (await getEntry('contacts', 'main'))?.data;
 if (!contacts) throw new Error('contacts: нужен один файл main.yaml');
 
-const places: { title: string; paint: Paint; address: string; hours: string; mapUrl: string }[] = [
-  { title: 'Офис', paint: 'pine' as const, ...contacts.office },
-  { title: 'Склад', paint: 'oxide' as const, ...contacts.warehouse },
+const places = [
+  { title: 'Офис', ...contacts.office },
+  { title: 'Склад', ...contacts.warehouse },
 ].filter((place) => place.address);
 const legal = [
   ['Наименование', contacts.legal.name],
@@ -18,8 +17,7 @@ const legal = [
   ['Юридический адрес', contacts.legal.address],
   ['Банк', contacts.legal.bank],
 ].filter(([, value]) => value);
-const tile = 'paint flex min-h-52 flex-col justify-between gap-6 p-6 md:p-8';
-const big = 'link block w-fit py-1 text-h3 leading-tight font-bold [font-stretch:78%] [overflow-wrap:anywhere] md:text-[2.25rem]';
+const tile = 'panel flex min-h-52 flex-col justify-between gap-6 p-6 md:p-8';
 ---
 
 <PageLayout
@@ -27,17 +25,17 @@ const big = 'link block w-fit py-1 text-h3 leading-tight font-bold [font-stretch
   description="Телефоны, email, адреса офиса и склада, реквизиты ЧП «Неофарб». Форма заявки на подбор системы окраски."
   request="form"
 >
-  <PageHeader title="Контакты" paint="plum" items={[{ label: 'Главная', href: '/' }]} current="Контакты" />
-  <div class="wrap grid gap-4 py-10 md:grid-cols-2 xl:grid-cols-6">
+  <PageHeader title="Контакты" items={[{ label: 'Главная', href: '/' }]} current="Контакты" />
+  <div class="wrap grid gap-4 py-10 md:grid-cols-2 xl:grid-cols-6" data-enter="1">
     {
       contacts.phones.length > 0 && (
-        <section class={`${tile} xl:col-span-4`} data-paint="yellow">
+        <section class={`${tile} xl:col-span-4`}>
           <h2 class="text-h3">Телефоны</h2>
           <ul class="space-y-4">
             {contacts.phones.map((phone) => (
               <li>
                 {phone.department}
-                <a href={`tel:${phone.number}`} class:list={[big, 'md:text-[3rem]']}>
+                <a href={`tel:${phone.number}`} class="link block w-fit py-1 text-h2 font-semibold tabular-nums">
                   {formatPhone(phone.number)}
                 </a>
               </li>
@@ -48,13 +46,13 @@ const big = 'link block w-fit py-1 text-h3 leading-tight font-bold [font-stretch
     }
     {
       contacts.emails.length > 0 && (
-        <section class={`${tile} xl:col-span-2`} data-paint="blue">
+        <section class={`${tile} xl:col-span-2`}>
           <h2 class="text-h3">Email</h2>
           <ul class="space-y-4">
             {contacts.emails.map((email) => (
               <li>
                 {email.department}
-                <a href={`mailto:${email.address}`} class="link block w-fit py-1 text-h3 font-bold [font-stretch:78%]">
+                <a href={`mailto:${email.address}`} class="link block w-fit py-1 text-h3 font-semibold [overflow-wrap:anywhere]">
                   {email.address}
                 </a>
               </li>
@@ -65,7 +63,7 @@ const big = 'link block w-fit py-1 text-h3 leading-tight font-bold [font-stretch
     }
     {
       places.map((place) => (
-        <section class={`${tile} xl:col-span-2`} data-paint={place.paint}>
+        <section class={`${tile} xl:col-span-2`}>
           <h2 class="text-h3">{place.title}</h2>
           <div>
             <p class="text-lead">{place.address}</p>
@@ -79,13 +77,13 @@ const big = 'link block w-fit py-1 text-h3 leading-tight font-bold [font-stretch
         </section>
       ))
     }
-    <section class={`${tile} md:col-span-2 xl:col-span-2`} data-paint="zinc">
+    <section class={`${tile} md:col-span-2 xl:col-span-2`}>
       <h2 class="text-h3">Реквизиты</h2>
       <dl class="space-y-2">
         {
           legal.map(([term, value]) => (
             <div>
-              <dt>{term}</dt>
+              <dt class="text-steel">{term}</dt>
               <dd class="font-semibold">{value}</dd>
             </div>
           ))

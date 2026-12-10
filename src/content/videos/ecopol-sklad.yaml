@@ -1,0 +1,8 @@
+title: "Склад завода ЭКОПОЛ"
+# С сайта ЭКОПОЛ: https://ecopol.ru/assets/uploads/sklad_2.mp4, сжат до 1280×720. В ролике музыка, речи нет.
+src: "/videos/ecopol-sklad.mp4"
+poster: "./ecopol-sklad.jpg"
+captions: "/videos/ecopol-sklad.vtt"
+owner: "ООО «ЭКОПОЛ»"
+placement: [about-partner]
+consent: true

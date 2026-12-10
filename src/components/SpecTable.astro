@@ -12,13 +12,13 @@ const visible = columns.map((_, index) => index).filter((index) => rows.some((ro
 
 {
   rows.length > 0 && (
-    <div class="overflow-x-auto" role="region" aria-label={caption} tabindex="0">
+    <div class="overflow-x-auto rounded-lg border border-line bg-white shadow-sm" role="region" aria-label={caption} tabindex="0">
       <table class="w-full min-w-max border-collapse text-left tabular-nums">
         <caption class="sr-only">{caption}</caption>
         <thead>
-          <tr class="border-b-2 border-graphite">
+          <tr class="bg-blue-soft">
             {visible.map((index) => (
-              <th scope="col" class="py-3 pr-6 align-bottom font-semibold">
+              <th scope="col" class="px-4 py-3 align-bottom font-semibold">
                 {columns[index]}
               </th>
             ))}
@@ -26,14 +26,14 @@ const visible = columns.map((_, index) => index).filter((index) => rows.some((ro
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr class="border-b border-line">
+            <tr class="border-t border-line">
               {visible.map((index) =>
                 index === 0 ? (
-                  <th scope="row" class="max-w-72 min-w-32 py-3 pr-6 align-top font-normal whitespace-pre-line">
+                  <th scope="row" class="max-w-72 min-w-32 px-4 py-3 align-top font-normal whitespace-pre-line">
                     {row[index]}
                   </th>
                 ) : (
-                  <td class="max-w-80 py-3 pr-6 align-top whitespace-pre-line">{row[index]}</td>
+                  <td class="max-w-80 px-4 py-3 align-top whitespace-pre-line">{row[index]}</td>
                 ),
               )}
             </tr>

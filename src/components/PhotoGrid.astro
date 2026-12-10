@@ -27,11 +27,11 @@ const missing = SHOW_PLACEHOLDERS && images.length === 0 ? wanted : [];
           formats={['avif', 'webp']}
           widths={[400, 800]}
           sizes="(width >= 80rem) 28rem, (width >= 48rem) 45vw, 92vw"
-          class="aspect-[4/3] w-full object-cover"
+          class="aspect-[4/3] w-full rounded-lg object-cover"
         />
       ))}
       {missing.map((label) => (
-        <div class="relative aspect-[4/3]">
+        <div class="relative aspect-[4/3] overflow-hidden rounded-lg">
           <PhotoPlaceholder label={label} />
         </div>
       ))}

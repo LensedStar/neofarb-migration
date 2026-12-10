@@ -194,6 +194,8 @@ const documents = defineCollection({
 });
 
 const facts = z.array(z.strictObject({ value: required, text: required }));
+// Факты ЭКОПОЛ с ecopol.ru. approved: false — ждут письменного разрешения ЭКОПОЛ: видны на превью, в боевой сборке скрыты.
+const partnerFacts = z.array(z.strictObject({ value: required, text: required, approved: z.boolean() }));
 
 const pages = defineCollection({
   loader: yaml('pages'),
@@ -213,9 +215,19 @@ const pages = defineCollection({
               'Петля не тяжелее 3 МБ',
             ),
           ]),
+          // Подпись под фото и петлёй: что на них и чьё, если не «Неофарб».
+          heroCaption: text,
           facts,
+          // Блок «О нас» после первого экрана: абзацы по порядку. Пусто — блок скрыт.
+          about: z.array(required),
           industries: z.array(z.strictObject({ name: required, images: photos(image) })),
           steps: z.array(z.strictObject({ title: required, text })),
+          // Блок «Наши партнёры»: число и фирмы. Фирма — только с её письменного согласия;
+          // логотип — первое фото, без него выводится название.
+          partners: z.strictObject({
+            facts,
+            companies: z.array(z.strictObject({ name: required, images: photos(image), consent })),
+          }),
         })
         .refine((page) => !page.heroVideo || page.images.length > 0, {
           path: ['images'],
@@ -240,7 +252,7 @@ const pages = defineCollection({
         production: z.strictObject({ text, images: photos(image) }),
         warehouse: z.strictObject({ text, images: photos(image) }),
         team: z.array(z.strictObject({ name: required, role: required, images: photos(image), consent })),
-        partner: z.strictObject({ text, facts }),
+        partner: z.strictObject({ text, facts: partnerFacts }),
       }),
     ]),
 });
@@ -259,8 +271,10 @@ const videos = defineCollection({
         poster: image(),
         captions: z.union([z.literal(''), captions]),
         owner: z.enum(['ЧП «Неофарб»', 'ООО «ЭКОПОЛ»']),
-        // Пусто, если ролик показан только на страницах продуктов (поле videos).
-        placement: z.array(z.enum(['home', 'about', 'neozrc', 'partner'])),
+        // Место на сайте; в одном месте — один ролик. Пусто, если ролик только на страницах продуктов (поле videos).
+        // home-partner — главная, блок ЭКОПОЛ; about — «О компании», «Видео»;
+        // about-partner — «О компании», блок ЭКОПОЛ; neozrc — блок NEOZRC на главной и страница NEOZRC.
+        placement: z.array(z.enum(['home-partner', 'about', 'about-partner', 'neozrc'])),
         consent,
       })
       .refine((video) => !isVideoFile(video.src) || video.captions, {

@@ -9,20 +9,26 @@ interface Props {
 
 const { contacts, requestHref } = Astro.props;
 const phone = contacts.phones.find((item) => item.main);
+const { pathname } = Astro.url;
 const menu = [
+  { href: '/', label: 'Главная' },
   { href: '/catalog/', label: 'Каталог' },
   { href: '/neozrc/', label: 'NEOZRC' },
   { href: '/documents/', label: 'Документы' },
   { href: '/about/', label: 'О компании' },
   { href: '/contacts/', label: 'Контакты' },
-].map((item) => ({ ...item, current: Astro.url.pathname.startsWith(item.href) ? ('page' as const) : undefined }));
+].map((item) => {
+  // '/' — префикс любого адреса, поэтому главную сравниваем точно.
+  const current = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+  return { ...item, current: current ? ('page' as const) : undefined };
+});
 ---
 
 {/* display: contents — чтобы прилипала только нижняя строка шапки. */}
 <header class="contents">
   {
     phone && (
-      <div class="paint md:hidden" data-paint="graphite">
+      <div class="inverse md:hidden">
         <a href={`tel:${phone.number}`} class="wrap block py-2">
           {phone.department}: {formatPhone(phone.number)}
         </a>
@@ -30,22 +36,24 @@ const menu = [
     )
   }
 
-  <div class="sticky top-0 z-20 bg-white" data-site-header>
+  <div class="sticky top-0 z-20 border-b border-line bg-white shadow-sm" data-site-header>
     <div class="wrap flex min-h-16 items-center gap-x-3 xl:gap-x-8">
       {/* TODO: заменить текст логотипом «Неофарб», когда его пришлёт заказчик. */}
-      <a href="/" class="mr-auto py-2 text-[1.625rem] font-bold [font-stretch:78%]">Неофарб</a>
+      <a href="/" class="mr-auto py-2 text-h3 font-bold">Неофарб</a>
 
       <nav aria-label="Основное меню" class="hidden xl:block">
         <ul class="flex gap-6">
           {
             menu.map((item) => (
               <li>
-                <a
-                  href={item.href}
-                  class="block border-b-4 border-transparent py-3 font-medium hover:border-yellow aria-[current=page]:border-graphite"
-                  aria-current={item.current}
-                >
+                <a href={item.href} class="group relative block border-b-2 border-transparent py-3 font-medium" aria-current={item.current}>
                   {item.label}
+                  {/* Отдельная метка, а не рамка: её можно двигать. */}
+                  <span
+                    class="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 bg-line group-hover:scale-x-100 group-aria-[current=page]:scale-x-100 group-aria-[current=page]:bg-accent"
+                    aria-hidden="true"
+                    data-nav-mark
+                  />
                 </a>
               </li>
             ))
@@ -63,23 +71,22 @@ const menu = [
       <a href={requestHref} class="btn btn-primary px-3 md:px-5">Запросить КП</a>
       <button type="button" popovertarget="menu" class="btn -mr-3 px-3 xl:hidden">Меню</button>
     </div>
-    <div class="colorbar" aria-hidden="true"></div>
   </div>
 
   {/* Popover API: открытие, Esc и закрытие по клику снаружи работают без JavaScript. */}
-  <nav id="menu" popover aria-label="Меню" class="menu paint" data-paint="yellow">
+  <nav id="menu" popover aria-label="Меню" class="menu bg-white text-graphite">
     <div class="wrap">
       <div class="flex min-h-16 items-center justify-between">
-        <span class="text-[1.625rem] font-bold [font-stretch:78%]">Меню</span>
+        <span class="text-h3 font-bold">Меню</span>
         <button type="button" popovertarget="menu" popovertargetaction="hide" class="btn -mr-3 px-3">Закрыть</button>
       </div>
       <ul>
         {
-          menu.map((item) => (
-            <li class="border-t-2 border-graphite">
+          menu.map((item, index) => (
+            <li class="border-t border-line" style={`--i: ${index}`}>
               <a
                 href={item.href}
-                class="block py-4 text-[2rem] leading-none font-bold [font-stretch:78%] aria-[current=page]:underline"
+                class="block py-4 text-h2 font-semibold aria-[current=page]:text-accent"
                 aria-current={item.current}
               >
                 {item.label}

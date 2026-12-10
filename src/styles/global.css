@@ -1,7 +1,10 @@
 @import "tailwindcss" source("..");
 @import "./motion.css";
 
-/* Основа — токены PRD, краски категорий добавлены в редизайне. Менять цвета только здесь. */
+/*
+ * Токены PRD и дополнения к ним. Акцент — действия, синяя сталь — данные, остальное — нейтральные.
+ * Менять цвета, кегли, скругления и тени только здесь.
+ */
 @theme {
   --color-*: initial;
   --color-graphite: #1c2329;
@@ -12,20 +15,16 @@
   /* Производные: наведение на кнопку и линии. */
   --color-accent-dark: #9c380b;
   --color-line: #d3d8dc;
-
-  /* Краски категорий и общий сигнальный цвет. */
-  --color-oxide: #8f2f1b;
-  --color-pine: #1f5a46;
-  --color-blue: #1d4e9e;
-  --color-plum: #5a3a75;
-  --color-zinc: #c3cad0;
-  --color-yellow: #f6b60d;
-  --color-oxide-tint: #f8e6e0;
-  --color-pine-tint: #e0f0e8;
-  --color-blue-tint: #e1ebf9;
-  --color-plum-tint: #efe7f5;
-  --color-zinc-tint: #e9edf0;
-  --color-yellow-tint: #fff3d1;
+  /* Тёплая подложка: верхний слой в разрезе системы. */
+  --color-accent-soft: #fbeee7;
+  /*
+   * Второй цвет — синяя сталь: цифры, метки свойств, номера шагов, шапки таблиц, раздел NEOZRC.
+   * Не для кнопок и ссылок: действие — только акцент. На blue-soft контраст blue — 6.3:1, steel — 5.5:1.
+   */
+  --color-blue: #1f5c86;
+  --color-blue-soft: #e7eff5;
+  /* Глубина тёмных блоков: градиент от graphite к navy. */
+  --color-navy: #11304a;
 
   --breakpoint-*: initial;
   --breakpoint-md: 48rem;
@@ -35,20 +34,34 @@
 
   --text-*: initial;
   --text-base: 1rem;
-  --text-base--line-height: 1.55;
-  --text-lead: 1.1875rem;
-  --text-lead--line-height: 1.5;
+  --text-base--line-height: 1.6;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.55;
   --text-h3: 1.375rem;
-  --text-h3--line-height: 1.25;
-  --text-h2: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
-  --text-h2--line-height: 1.04;
-  --text-h1: clamp(2.375rem, 1.1rem + 5vw, 5.25rem);
-  --text-h1--line-height: 0.98;
-  --text-mega: clamp(3rem, 1.6rem + 6vw, 7rem);
-  --text-mega--line-height: 0.9;
+  --text-h3--line-height: 1.3;
+  --text-h2: clamp(1.75rem, 1.45rem + 1.25vw, 2.5rem);
+  --text-h2--line-height: 1.15;
+  --text-h1: clamp(2.125rem, 1.55rem + 2.4vw, 3.5rem);
+  --text-h1--line-height: 1.08;
+  /* Крупные цифры: показатели, годы. */
+  --text-figure: clamp(2rem, 1.7rem + 1.25vw, 2.75rem);
+  --text-figure--line-height: 1.05;
 
+  /* Метки — sm, кнопки и поля — md, карточки, таблицы и фото — lg. */
   --radius-*: initial;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  /*
+   * Тени мягкие, тонированы в navy. sm — карточка в покое, md — плитка поверх фото,
+   * lg — карточка под курсором и главное фото, accent — главная кнопка.
+   */
   --shadow-*: initial;
+  --shadow-sm: 0 1px 2px rgb(20 41 59 / 0.05), 0 2px 8px -2px rgb(20 41 59 / 0.08);
+  --shadow-md: 0 2px 4px -1px rgb(20 41 59 / 0.06), 0 10px 24px -8px rgb(20 41 59 / 0.16);
+  --shadow-lg: 0 4px 8px -2px rgb(20 41 59 / 0.08), 0 24px 48px -16px rgb(20 41 59 / 0.28);
+  --shadow-accent: 0 6px 16px -6px rgb(194 71 15 / 0.55);
 }
 
 @layer base {
@@ -66,15 +79,14 @@
   h1,
   h2,
   h3 {
-    font-stretch: 80%;
-    font-weight: 700;
+    font-weight: 600;
     text-wrap: balance;
   }
 
   h1 {
     font-size: var(--text-h1);
     line-height: var(--text-h1--line-height);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 
   h2 {
@@ -93,65 +105,14 @@
     outline-offset: 2px;
   }
 
-  /* Краска задаётся атрибутом, утилиты paint* берут её отсюда. */
-  :root {
-    --paint: var(--color-accent);
-    --on-paint: var(--color-white);
-    --paint-tint: var(--color-surface);
-    --paint-ink: var(--color-accent);
-  }
-
-  [data-paint='oxide'] {
-    --paint: var(--color-oxide);
-    --on-paint: var(--color-white);
-    --paint-tint: var(--color-oxide-tint);
-    --paint-ink: var(--color-oxide);
-  }
-
-  [data-paint='pine'] {
-    --paint: var(--color-pine);
-    --on-paint: var(--color-white);
-    --paint-tint: var(--color-pine-tint);
-    --paint-ink: var(--color-pine);
-  }
-
-  [data-paint='blue'] {
-    --paint: var(--color-blue);
-    --on-paint: var(--color-white);
-    --paint-tint: var(--color-blue-tint);
-    --paint-ink: var(--color-blue);
-  }
-
-  [data-paint='plum'] {
-    --paint: var(--color-plum);
-    --on-paint: var(--color-white);
-    --paint-tint: var(--color-plum-tint);
-    --paint-ink: var(--color-plum);
-  }
-
-  [data-paint='zinc'] {
-    --paint: var(--color-zinc);
-    --on-paint: var(--color-graphite);
-    --paint-tint: var(--color-zinc-tint);
-    --paint-ink: var(--color-steel);
-  }
-
-  [data-paint='yellow'] {
-    --paint: var(--color-yellow);
-    --on-paint: var(--color-graphite);
-    --paint-tint: var(--color-yellow-tint);
-    --paint-ink: var(--color-graphite);
-  }
-
-  [data-paint='graphite'] {
-    --paint: var(--color-graphite);
-    --on-paint: var(--color-white);
-    --paint-tint: var(--color-surface);
-    --paint-ink: var(--color-graphite);
-  }
-
-  .on-dark :focus-visible {
+  /* На тёмном фокус белый, в белой панели внутри тёмного — снова акцент. */
+  .inverse:focus-visible,
+  .inverse :focus-visible {
     outline-color: var(--color-white);
+  }
+
+  .inverse .bg-white :focus-visible {
+    outline-color: var(--color-accent);
   }
 }
 
@@ -170,7 +131,107 @@
   padding-block: 3.5rem;
 
   @media (width >= 80rem) {
-    padding-block: 5.5rem;
+    padding-block: 5rem;
+  }
+}
+
+/*
+ * Тёмный блок: форма заявки, подвал, увеличенное фото.
+ * Градиент только по горизонтали: соседние блоки (заявка и подвал) стыкуются без шва.
+ */
+@utility inverse {
+  background: linear-gradient(90deg, var(--color-graphite) 30%, var(--color-navy));
+  color: var(--color-white);
+}
+
+/*
+ * Шапка страницы: surface и холодная дымка справа, за фото.
+ * Дымка не заходит под текст: там контраст подзаголовка уже на пределе из-за распыла.
+ * Поэтому только на широком экране, где фото справа от текста; уже — фото под текстом, и дымка легла бы под него.
+ */
+@utility haze {
+  background: var(--color-surface);
+
+  @media (width >= 80rem) {
+    background:
+      radial-gradient(44rem 30rem at 92% 0%, color-mix(in srgb, var(--color-blue) 24%, transparent), transparent 70%),
+      var(--color-surface);
+  }
+}
+
+/*
+ * Белый раздел с чертёжной сеткой: клетка 24 px и крупная 120 px, линии — синяя сталь вполсилы.
+ * Сетка гаснет от угла к центру: под текстом фон почти чистый. Угол чередуется у соседних разделов
+ * с сеткой: верхний правый, затем нижний левый. Сетку ставим только на белый фон.
+ */
+@utility drafting {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    --minor: color-mix(in srgb, var(--color-blue) 11%, transparent);
+    --major: color-mix(in srgb, var(--color-blue) 24%, transparent);
+
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--major) 1px, transparent 1px),
+      linear-gradient(to right, var(--minor) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--minor) 1px, transparent 1px);
+    background-size:
+      120px 120px,
+      120px 120px,
+      24px 24px,
+      24px 24px;
+    background-position: center -1px;
+    mask-image: radial-gradient(72rem 44rem at 100% 0%, #000 10%, transparent 85%);
+  }
+
+  &:nth-child(even of .drafting)::before {
+    background-position: center calc(100% + 1px);
+    mask-image: radial-gradient(72rem 44rem at 0% 100%, #000 10%, transparent 85%);
+  }
+}
+
+/*
+ * Карточка: белая, тонкая рамка, мягкая тень.
+ * Лёгкий градиент к правому нижнему углу — в синюю сталь, как дымка шапки; под текстом слева почти белый.
+ */
+@utility panel {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(155deg, var(--color-white) 40%, var(--color-blue-soft));
+  box-shadow: var(--shadow-sm);
+}
+
+/* Карточка-ссылка: под курсором тень глубже, подъём — в motion.css. */
+@utility lift {
+  &:is(:hover, :focus-visible, :focus-within) {
+    border-color: color-mix(in srgb, var(--color-blue) 30%, var(--color-line));
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/*
+ * Ячейки с рамкой вокруг и линиями между, сколько бы их ни было в ряду.
+ * Каждая ячейка рисует левую и нижнюю линию, крайние прячет рамка.
+ */
+@utility cells {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+
+  & > * {
+    margin: 0 0 -1px -1px;
+    border-bottom: 1px solid var(--color-line);
+    border-left: 1px solid var(--color-line);
   }
 }
 
@@ -179,7 +240,8 @@
   min-height: 3rem;
   align-items: center;
   justify-content: center;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   padding: 0.5rem 1.25rem;
   font-weight: 600;
   line-height: 1.2;
@@ -190,6 +252,7 @@
 @utility btn-primary {
   background: var(--color-accent);
   color: var(--color-white);
+  box-shadow: var(--shadow-accent);
 
   &:hover {
     background: var(--color-accent-dark);
@@ -199,6 +262,7 @@
 @utility btn-dark {
   background: var(--color-graphite);
   color: var(--color-white);
+  box-shadow: var(--shadow-sm);
 
   &:hover {
     background: var(--color-steel);
@@ -210,16 +274,16 @@
   color: var(--color-graphite);
 
   &:hover {
-    background: var(--color-yellow);
+    background: var(--color-surface);
   }
 }
 
+/* Рамка в цвет текста: работает и на светлом, и на тёмном. */
 @utility btn-outline {
-  border-color: currentColor;
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
 
   &:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    border-color: currentColor;
   }
 }
 
@@ -233,65 +297,7 @@
   }
 }
 
-@utility paint {
-  background-color: var(--paint);
-  color: var(--on-paint);
-
-  & :focus-visible,
-  &:focus-visible {
-    outline-color: var(--on-paint);
-  }
-}
-
-@utility paint-tint {
-  background-color: var(--paint-tint);
-}
-
-@utility paint-ink {
-  color: var(--paint-ink);
-}
-
-@utility paint-line {
-  border-color: var(--paint);
-}
-
-/* Шашечная карта: так в лаборатории проверяют укрывистость. Левая часть «закрашена». */
-@utility hiding {
-  position: relative;
-  height: 1.5rem;
-  overflow: hidden;
-  background: conic-gradient(
-      var(--color-graphite) 25%,
-      var(--color-white) 0 50%,
-      var(--color-graphite) 0 75%,
-      var(--color-white) 0
-    )
-    0 0 / 1.5rem 1.5rem;
-
-  &::before {
-    position: absolute;
-    inset: 0;
-    background: var(--paint);
-    content: '';
-    transform: scaleX(var(--cover, 0.62));
-    transform-origin: left;
-  }
-}
-
-/* Полоса всех красок: под шапкой и над подвалом. */
-@utility colorbar {
-  height: 0.5rem;
-  background: linear-gradient(
-    90deg,
-    var(--color-yellow) 0 20%,
-    var(--color-oxide) 0 40%,
-    var(--color-pine) 0 60%,
-    var(--color-blue) 0 80%,
-    var(--color-plum) 0
-  );
-}
-
-/* Металл в разрезе: штриховка 45°, как на чертежах. */
+/* Фирменная деталь — металл в разрезе: штриховка 45°, как на чертежах. */
 @utility metal {
   border: 1px solid var(--color-steel);
   background: repeating-linear-gradient(-45deg, var(--color-white) 0 7px, var(--color-steel) 7px 8px);

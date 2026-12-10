@@ -1,5 +1,5 @@
 ---
-import type { Paint } from '@/lib/paint';
+import FactStrip from './FactStrip.astro';
 
 interface Props {
   title: string;
@@ -7,90 +7,140 @@ interface Props {
   facts?: { value: string; text: string }[];
   /** Петля без звука, например /videos/hero.mp4. Слот media — её постер. */
   video?: string;
+  /** Подпись под фото и петлёй: что на них и чьё, если не «Неофарб». */
+  caption?: string;
 }
 
-const { title, subtitle, facts = [], video } = Astro.props;
+const { title, subtitle, facts = [], video, caption } = Astro.props;
 const media = await Astro.slots.render('media');
 const hasMedia = Boolean(media?.trim());
-const paints: Paint[] = ['blue', 'pine', 'zinc', 'oxide'];
-const stripes: { paint: Paint; height: string }[] = [
-  { paint: 'oxide', height: '58%' },
-  { paint: 'pine', height: '70%' },
-  { paint: 'blue', height: '82%' },
-  { paint: 'plum', height: '66%' },
-  { paint: 'zinc', height: '76%' },
-];
+// Пока нет фото — схема из слота fallback.
+const hasFallback = !hasMedia && Astro.slots.has('fallback');
+
+// Проходы распыла в единицах viewBox 1000×500: вправо, влево, вправо, каждый ниже предыдущего.
+// Кисть маски вдоль прохода: от −100 (за началом с брызгами) до 960 (за концом с брызгами, вместе с соплом).
+// Её путь в motion.css (−1120px) — эта длина плюс отступ, чтобы в начале она не открывала ничего.
+const SPRAY_BRUSH = 1060;
+const sprayPasses = [
+  { from: [112, 112], to: [884, 196], width: 132 },
+  { from: [884, 196], to: [118, 286], width: 122 },
+  { from: [118, 286], to: [888, 372], width: 138 },
+].map((pass) => ({
+  ...pass,
+  angle: +((Math.atan2(pass.to[1] - pass.from[1], pass.to[0] - pass.from[0]) * 180) / Math.PI).toFixed(2),
+  // Полкисти поперёк: половина прохода, 25 на брызги и 35 на мягкий край.
+  reach: pass.width / 2 + 60,
+}));
 ---
 
-<section class="grid xl:min-h-[42rem] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:grid-rows-[minmax(0,1fr)_auto]">
-  <div class="text paint flex flex-col justify-center px-4 py-14 md:px-8 md:py-20 xl:row-span-2 xl:pr-16" data-paint="yellow">
-    <h1>{title}</h1>
-    <p class="mt-6 max-w-[34ch] text-lead font-medium md:text-h3">{subtitle}</p>
-    <div class="mt-9 flex flex-col gap-3 md:flex-row">
-      <slot name="actions" />
+{/* overflow-clip: на телефоне распыл выходит за край экрана, брызги — над заголовком. */}
+<section class="haze overflow-clip border-b border-line">
+  <div
+    class:list={[
+      'wrap grid gap-10 pt-10 pb-8 md:pt-14 md:pb-10 xl:items-center xl:gap-16 xl:pt-16',
+      (hasMedia || hasFallback) && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
+    ]}
+  >
+    <div>
+      <div class="relative isolate">
+        {/*
+          Распыл акцентом за заголовком и подзаголовком: толстые проходы баллончиком зигзагом сверху вниз,
+          плотная середина, к краям брызги. Брызги — шум, обрезанный по размытому мазку.
+          Цвет — currentColor, то есть accent. Высота — по блоку текста, ширина и отступы — в em кегля
+          заголовка, поэтому preserveAspectRatio="none". Высоту задаём явно: top + bottom у svg не работают,
+          он берёт высоту из пропорций viewBox. Поля внутри viewBox — под размытие:
+          без них фильтр обрежется по краю ровной линией.
+          opacity-18 — предел для серого подзаголовка: на 18% акцента контраст 4.5:1 (WCAG AA), ярче нельзя.
+
+          Маска hero-spray-reveal — по «кисти» на проход: полоса вдоль прохода с мягкими краями
+          и мягким передним краем — соплом. В покое кисть открывает проход целиком; motion.css
+          отводит её назад и ведёт вдоль прохода, как руку с баллончиком.
+          Поверх соседних проходов кисть заходит мягким краем, поэтому резкой линии между ними нет.
+        */}
+        <svg
+          class="pointer-events-none absolute -top-[0.9em] -left-[1.4em] -z-10 h-[calc(100%+2.1em)] w-[11.5em] max-w-none text-h1 text-accent opacity-18 md:w-[14.5em]"
+          viewBox="0 0 1000 500"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <filter id="hero-spray" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="500" color-interpolation-filters="sRGB">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="20" result="soft" />
+              <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="1" seed="7" />
+              <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.6" result="grain" />
+              <feComposite in="soft" in2="grain" operator="arithmetic" k2="1.8" k3="0.8" k4="-1" result="paint" />
+              <feFlood flood-color="currentColor" />
+              <feComposite in2="paint" operator="in" />
+            </filter>
+            {/* Поперёк кисти: ядро и брызги открыты полностью, крайние 35 единиц — мягкий край. */}
+            <linearGradient id="hero-spray-band" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="white" stop-opacity="0" />
+              <stop offset="0.14" stop-color="white" />
+              <stop offset="0.86" stop-color="white" />
+              <stop offset="1" stop-color="white" stop-opacity="0" />
+            </linearGradient>
+            {/* Вдоль кисти: сопло — последние 90 единиц, дальше конца прохода с брызгами (длина + 91). */}
+            <linearGradient id="hero-spray-nozzle">
+              <stop offset="0.915" stop-color="white" />
+              <stop offset="1" stop-color="white" stop-opacity="0" />
+            </linearGradient>
+            <mask id="hero-spray-front" maskUnits="userSpaceOnUse" x={-200} y={-200} width={1300} height={400}>
+              <rect x={-100} y={-150} width={SPRAY_BRUSH} height={300} fill="url(#hero-spray-nozzle)" />
+            </mask>
+            <mask id="hero-spray-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="500">
+              {
+                sprayPasses.map((pass, i) => (
+                  <g transform={`translate(${pass.from.join(' ')}) rotate(${pass.angle})`}>
+                    <g style={`--i: ${i}`} data-spray-pass>
+                      <rect
+                        x={-100}
+                        y={-pass.reach}
+                        width={SPRAY_BRUSH}
+                        height={pass.reach * 2}
+                        fill="url(#hero-spray-band)"
+                        mask="url(#hero-spray-front)"
+                      />
+                    </g>
+                  </g>
+                ))
+              }
+            </mask>
+          </defs>
+          <g mask="url(#hero-spray-reveal)">
+            <g filter="url(#hero-spray)" stroke="currentColor" stroke-linecap="round">
+              {sprayPasses.map((pass) => <line x1={pass.from[0]} y1={pass.from[1]} x2={pass.to[0]} y2={pass.to[1]} stroke-width={pass.width} />)}
+            </g>
+          </g>
+        </svg>
+        <h1 class="max-w-[18ch]" data-enter="0">{title}</h1>
+        <p class="mt-5 max-w-[42ch] text-lead text-steel" data-enter="1">{subtitle}</p>
+      </div>
+      <div class="mt-8 flex flex-col gap-3 md:flex-row" data-enter="2">
+        <slot name="actions" />
+      </div>
     </div>
-  </div>
 
-  <div class="stripes relative min-h-64 md:min-h-96 xl:min-h-0" data-hero-video={hasMedia ? video : undefined}>
     {
-      !hasMedia && (
-        <div class="absolute inset-0 grid grid-cols-5" aria-hidden="true">
-          {stripes.map((stripe, index) => (
-            <span class="paint -mr-px" data-paint={stripe.paint} data-stripe style={`height: ${stripe.height}; --i: ${index}`} />
-          ))}
-        </div>
-      )
-    }
-    {hasMedia && <Fragment set:html={media} />}
-    {
-      hasMedia && video && (
-        <button type="button" hidden class="btn btn-dark absolute right-4 bottom-4" data-hero-toggle>
-          Остановить видео
-        </button>
-      )
-    }
-  </div>
-
-  {
-    facts.length > 0 && (
-      <dl class="grid grid-cols-2" aria-label="Факты о компании">
-        {facts.map((fact, index) => (
-          <div
-            class:list={['paint flex flex-col justify-end p-4 md:p-6', index > 1 && 'max-md:col-span-2']}
-            data-paint={paints[index % paints.length]}
-          >
-            <dt class="order-2 mt-1 leading-snug">{fact.text}</dt>
-            <dd class:list={['text-h3 leading-tight font-bold [font-stretch:76%]', fact.value.length <= 16 && 'md:text-[1.75rem]']}>
-              {/* Слова не рвём по дефису: номер ТУ читается целиком. */}
-              {fact.value.split(' ').map((word) => <Fragment><span class="inline-block">{word}</span>{' '}</Fragment>)}
-            </dd>
+      hasMedia && (
+        <figure>
+          <div class="relative aspect-[4/3] overflow-hidden rounded-lg bg-graphite shadow-lg" data-hero-video={video}>
+            <Fragment set:html={media} />
+            {video && (
+              <button type="button" hidden class="btn btn-dark absolute right-4 bottom-4" data-hero-toggle>
+                Остановить видео
+              </button>
+            )}
           </div>
-        ))}
-      </dl>
-    )
-  }
-</section>
-
-<style>
-  /* Текст стоит по общей сетке, правая часть уходит к краю экрана. */
-  @media (width >= 80rem) {
-    .text {
-      padding-left: max(2rem, calc((100% * 12 / 7 - 80rem) / 2 + 2rem));
-    }
-  }
-
-  /* Пока нет фото: шашечная карта, поверх неё полосы красок. */
-  .stripes {
-    overflow: hidden;
-    background: conic-gradient(
-        var(--color-graphite) 25%,
-        var(--color-white) 0 50%,
-        var(--color-graphite) 0 75%,
-        var(--color-white) 0
+          {caption && <figcaption class="mt-3 text-steel">{caption}</figcaption>}
+        </figure>
       )
-      0 0 / 3rem 3rem;
-  }
-</style>
+    }
+    {hasFallback && <slot name="fallback" />}
+  </div>
+
+  {facts.length > 0 && <div class="wrap pb-10 md:pb-14" data-enter="3"><FactStrip facts={facts} /></div>}
+</section>
 
 <script>
   // Петля грузится после всей страницы и не грузится, если посетитель просит меньше движения или экономит трафик.
